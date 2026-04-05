@@ -216,27 +216,51 @@
                         </p>
 
                         <div v-else-if="stage.state === 'running'" class="mt-2">
-                          <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
-                            {{ stage.summary }}
-                          </p>
+  <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
+    {{ stage.summary }}
+  </p>
 
-                          <div class="space-y-1.5">
-                            <p
-                              v-for="(line, lineIndex) in stage.lines"
-                              :key="lineIndex"
-                              class="text-[11.5px] leading-relaxed text-slate-700"
-                            >
-                              <span class="text-blue-500 mr-1">•</span>{{ line }}
-                            </p>
-                          </div>
+  <div class="space-y-1.5">
+    <p
+      v-for="(line, lineIndex) in stage.lines"
+      :key="`prep-${lineIndex}`"
+      class="text-[11.5px] leading-relaxed text-slate-700"
+    >
+      <span class="text-blue-500 mr-1">•</span>{{ line }}
+    </p>
 
-                          <div class="flex items-center gap-1.5 mt-2">
-                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:0ms"></span>
-                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:150ms"></span>
-                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:300ms"></span>
-                            <span class="text-[10px] text-blue-500 ml-1">处理中…</span>
-                          </div>
-                        </div>
+    <p
+      v-for="(line, lineIndex) in stage.detailLines"
+      :key="`detail-${lineIndex}`"
+      class="text-[11.5px] leading-relaxed text-slate-700"
+    >
+      <span class="text-emerald-500 mr-1">•</span>{{ line }}
+    </p>
+  </div>
+
+  <div class="flex items-center gap-1.5 mt-2">
+    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:0ms"></span>
+    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:150ms"></span>
+    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:300ms"></span>
+    <span class="text-[10px] text-blue-500 ml-1">处理中…</span>
+  </div>
+</div>
+
+<div v-else-if="stage.state === 'done'" class="mt-1">
+  <p class="text-[11px] text-slate-500 leading-relaxed">
+    {{ stage.summary }}
+  </p>
+
+  <div v-if="stage.detailLines?.length" class="space-y-1.5 mt-2">
+    <p
+      v-for="(line, lineIndex) in stage.detailLines"
+      :key="`done-detail-${lineIndex}`"
+      class="text-[11.5px] leading-relaxed text-slate-700"
+    >
+      <span class="text-emerald-500 mr-1">•</span>{{ line }}
+    </p>
+  </div>
+</div>
 
                         <p
                           v-else
@@ -339,31 +363,31 @@
             </div>
 
             <div class="flex gap-1.5 shrink-0">
-            <button
-              class="h-8 px-3 rounded-xl text-[12px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
-              @click="resetFlow"
-            >
-              重置
-            </button>
+              <button
+                class="h-8 px-3 rounded-xl text-[12px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                @click="resetFlow"
+              >
+                重置
+              </button>
 
-            <button
-              class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
-              :class="isBusy || flowStarted ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'"
-              @click="startRealFlow"
-              :disabled="isBusy || flowStarted"
-            >
-              {{ flowStarted ? '已启动' : '开始' }}
-            </button>
+              <button
+                class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
+                :class="isBusy || flowStarted ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'"
+                @click="startRealFlow"
+                :disabled="isBusy || flowStarted"
+              >
+                {{ flowStarted ? '已启动' : '开始' }}
+              </button>
 
-            <button
-              class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
-              :class="canConfirmNextStep ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-slate-100 text-slate-400 cursor-not-allowed'"
-              @click="confirmNextStep"
-              :disabled="!canConfirmNextStep"
-            >
-              确认下一步
-            </button>
-          </div>
+              <button
+                class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
+                :class="canConfirmNextStep ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-slate-100 text-slate-400 cursor-not-allowed'"
+                @click="confirmNextStep"
+                :disabled="!canConfirmNextStep"
+              >
+                确认下一步
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -389,7 +413,7 @@ const phoneTime = ref('09:41')
 const voiceBars = [6, 11, 18, 10, 22, 15, 8, 20, 13, 17, 10, 6, 14, 22, 12, 9, 17, 11, 20, 14, 8, 16]
 const liveWave = ref(Array(36).fill(4))
 
-const realTask = { objectName: 'cube', targetName: 'cup' }
+const realTask = { objectName: 'cube', targetName: 'starfruit' }
 const quickCmds = ['停止执行', '重新抓取', '返回原位', '查看状态']
 
 let waveTimer = null
@@ -397,6 +421,7 @@ let runCancelled = false
 
 const pendingStepIndex = ref(-1)
 const awaitingConfirm = ref(false)
+const assistantMsgId = ref(null)
 
 const allStageTemplates = [
   {
@@ -405,11 +430,12 @@ const allStageTemplates = [
     doneLabel: '会话已创建',
     waitingText: '等待创建真机会话…',
     summary: '创建实机会话，写入目标 cube 和 clutter_count=4。',
+    detailLines: [],
     linesTemplate: [
-      '准备进入真机场景。',
+      '已切换为真机场景。',
       '目标物设置为 cube。',
       '杂乱物数量设置为 4。',
-      '等待人工确认后调用 create session。'
+      '出于安全考虑，创建 session 前需要人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -420,11 +446,12 @@ const allStageTemplates = [
     doneLabel: '机械臂已初始化',
     waitingText: '等待初始化机械臂…',
     summary: '执行 initarm，建立安全初始位。',
+    detailLines: [],
     linesTemplate: [
-      '检查当前会话状态正常。',
+      'session 已建立。',
       '准备执行 initarm。',
-      '该动作会让机械臂回到受控初始状态。',
-      '等待人工确认后发起调用。'
+      '当前先让机械臂回到安全初始状态。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -434,27 +461,29 @@ const allStageTemplates = [
     title: 'Init hand',
     doneLabel: '灵巧手已初始化',
     waitingText: '等待初始化灵巧手…',
-    summary: '执行 inithand，准备后续接近与接触动作。',
+    summary: '执行 inithand，准备后续接近动作。',
+    detailLines: [],
     linesTemplate: [
-      '机械臂已就绪。',
+      '机械臂状态正常。',
       '准备执行 inithand。',
-      '当前场景为实机，先保证手部姿态归一。',
-      '等待人工确认后发起调用。'
+      '先统一手部姿态，再进入接近阶段。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
   },
   {
     id: 's4',
-    title: 'Move to cup',
-    doneLabel: '已到达 cup',
-    waitingText: '等待移动到 cup…',
-    summary: '执行 move_to(cup)，移动到目标杯附近工作位。',
+    title: 'Move to starfruit',
+    doneLabel: '已到达 starfruit',
+    waitingText: '等待移动到 starfruit…',
+    summary: '执行 move_to(starfruit)，移动到目标附近工作位。',
+    detailLines: [],
     linesTemplate: [
-      '当前规划目标：cup。',
-      '准备执行 move_to(cup)。',
-      '移动完成后再进入接触阶段。',
-      '等待人工确认后发起调用。'
+      '当前目标位置为 starfruit。',
+      '准备执行 move_to(starfruit)。',
+      '移动到位后再进入接触阶段。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -464,12 +493,13 @@ const allStageTemplates = [
     title: 'Lower',
     doneLabel: '已下探',
     waitingText: '等待 lower…',
-    summary: '执行 lower，降低末端高度进入推送准备位。',
+    summary: '执行 lower，进入接触准备位。',
+    detailLines: [],
     linesTemplate: [
-      '已到达 cup 附近。',
+      '已到达 starfruit 附近工作位。',
       '准备执行 lower。',
-      '下探阶段需要人工确认保障安全。',
-      '等待人工确认后发起调用。'
+      '下探动作直接影响实机接触安全。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -480,11 +510,12 @@ const allStageTemplates = [
     doneLabel: '已推送',
     waitingText: '等待 push…',
     summary: '执行 push(dist_m=0.1, side=center)。',
+    detailLines: [],
     linesTemplate: [
-      '准备沿 center 方向执行推送。',
-      '推送距离设定为 0.1 m。',
-      '当前采用实机同步动作接口。',
-      '等待人工确认后发起调用。'
+      '准备沿 center 方向推送。',
+      '推送距离设定为 0.1m。',
+      '本次采用同步动作接口执行。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -495,11 +526,12 @@ const allStageTemplates = [
     doneLabel: '已抬升',
     waitingText: '等待第一次 lift…',
     summary: '执行第一次 lift，退出接触区。',
+    detailLines: [],
     linesTemplate: [
       '推送动作完成。',
-      '准备第一次 lift。',
-      '先回到安全高度，再继续后续动作。',
-      '等待人工确认后发起调用。'
+      '准备执行第一次 lift。',
+      '先回到安全高度，再切入抓取阶段。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -510,11 +542,12 @@ const allStageTemplates = [
     doneLabel: '手部已复位',
     waitingText: '等待第二次 inithand…',
     summary: '执行第二次 inithand，准备抓取。',
+    detailLines: [],
     linesTemplate: [
-      '准备从推送阶段切换到抓取阶段。',
-      '再次执行 inithand 以统一手部状态。',
-      '这样更适合后续 grasp。',
-      '等待人工确认后发起调用。'
+      '即将从推送阶段切换到抓取阶段。',
+      '准备再次执行 inithand。',
+      '这样可统一抓取前手部状态。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -525,11 +558,12 @@ const allStageTemplates = [
     doneLabel: '已抓取',
     waitingText: '等待 grasp…',
     summary: '执行 grasp，完成目标抓取。',
+    detailLines: [],
     linesTemplate: [
-      '已完成接近与姿态准备。',
+      '抓取前置条件已满足。',
       '准备执行 grasp。',
-      '抓取前保持人工确认机制。',
-      '等待人工确认后发起调用。'
+      '当前保持单步确认机制。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -540,11 +574,12 @@ const allStageTemplates = [
     doneLabel: '任务完成',
     waitingText: '等待最终 lift…',
     summary: '执行最终 lift，抓取后抬升到安全位。',
+    detailLines: [],
     linesTemplate: [
       '抓取动作已完成。',
-      '准备最终 lift。',
-      '抬升后本轮真机任务结束。',
-      '等待人工确认后发起调用。'
+      '准备执行最终 lift。',
+      '抬升到安全位后结束本轮实机流程。',
+      '执行前等待人工确认。'
     ],
     lines: [],
     state: 'waiting'
@@ -555,9 +590,7 @@ const realFlow = [
   {
     stageId: 's1',
     stepLabel: '创建会话',
-    statusLabel: '等待确认创建 session',
-    thinkingText: '已切换到真机场景。我会保持当前聊天样式不变，并按实机流程逐步执行。出于安全考虑，每一步调用前都需要你手动确认。',
-    doneText: 'session 创建完成，参数为 clutter_count=4，target_name=cube。',
+    statusLabel: '等待确认 create session',
     request: () => apiPost('/session/start', {
       clutter_count: 4,
       target_name: 'cube'
@@ -567,72 +600,54 @@ const realFlow = [
     stageId: 's2',
     stepLabel: '初始化机械臂',
     statusLabel: '等待确认 initarm',
-    thinkingText: '当前会话已建立，下一步准备初始化机械臂，确保从安全初始位开始。',
-    doneText: 'initarm 执行完成，机械臂已进入初始状态。',
     request: () => apiPost('/actions/initarm')
   },
   {
     stageId: 's3',
     stepLabel: '初始化灵巧手',
     statusLabel: '等待确认 inithand',
-    thinkingText: '机械臂就绪，接下来初始化灵巧手，为后续接近和抓取提供一致的手部状态。',
-    doneText: 'inithand 执行完成，灵巧手已初始化。',
     request: () => apiPost('/actions/inithand')
   },
   {
     stageId: 's4',
-    stepLabel: '移动到 cup',
-    statusLabel: '等待确认 move_to(cup)',
-    thinkingText: '接下来移动到 cup 附近工作位，保持单步确认，避免实机误动作。',
-    doneText: 'move_to(cup) 执行完成，已到达目标位置。',
-    request: () => apiPost('/actions/move_to', { name: 'cup' })
+    stepLabel: '移动到 starfruit',
+    statusLabel: '等待确认 move_to(starfruit)',
+    request: () => apiPost('/actions/move_to', { name: 'starfruit' })
   },
   {
     stageId: 's5',
     stepLabel: '下探',
     statusLabel: '等待确认 lower',
-    thinkingText: '已到达 cup，下一步下探到接触准备位。',
-    doneText: 'lower 执行完成，末端已下降到工作高度。',
     request: () => apiPost('/actions/lower')
   },
   {
     stageId: 's6',
     stepLabel: '中心推送',
     statusLabel: '等待确认 push(0.1, center)',
-    thinkingText: '现在准备执行 center 方向、0.1m 的推送动作。',
-    doneText: 'push(center, 0.1m) 执行完成。',
     request: () => apiPost('/actions/push', { dist_m: 0.1, side: 'center' })
   },
   {
     stageId: 's7',
     stepLabel: '第一次抬升',
     statusLabel: '等待确认 lift',
-    thinkingText: '推送已结束，先抬升退出接触区，再进入抓取阶段。',
-    doneText: '第一次 lift 执行完成，已回到安全高度。',
     request: () => apiPost('/actions/lift')
   },
   {
     stageId: 's8',
     stepLabel: '手部复位',
     statusLabel: '等待确认 inithand',
-    thinkingText: '准备切换到抓取阶段，先重新执行一次 inithand，保证抓取前手部状态一致。',
-    doneText: '第二次 inithand 执行完成。',
     request: () => apiPost('/actions/inithand')
   },
   {
     stageId: 's9',
     stepLabel: '执行抓取',
     statusLabel: '等待确认 grasp',
-    thinkingText: '当前已满足抓取前置条件，下一步执行 grasp。',
-    doneText: 'grasp 执行完成，已完成抓取。',
     request: () => apiPost('/actions/grasp')
   },
   {
     stageId: 's10',
     stepLabel: '最终抬升',
     statusLabel: '等待确认 final lift',
-    thinkingText: '抓取已完成，最后一次 lift 将目标带离当前接触区域并回到安全位。',
-    doneText: '最终 lift 执行完成，真机流程结束。',
     request: () => apiPost('/actions/lift')
   }
 ]
@@ -688,10 +703,63 @@ function createVoiceMessage(text, duration = '0:04') {
   }
 }
 
+function createAssistantMessage() {
+  const msg = {
+    id: `assistant-main-${Date.now()}`,
+    type: 'message',
+    role: 'assistant',
+    text: '',
+    streaming: false,
+    time: '09:42'
+  }
+  assistantMsgId.value = msg.id
+  pushMessage(msg)
+  return msg
+}
+
+function getAssistantMessage() {
+  return messages.value.find(
+    (m) => m.type === 'message' && m.role === 'assistant' && m.id === assistantMsgId.value
+  )
+}
+
+async function streamSingleAssistantMessage(text, { append = false, startDelay = 150 } = {}) {
+  const msg = getAssistantMessage() || createAssistantMessage()
+
+  if (!append) msg.text = ''
+  if (append && msg.text) msg.text += '\n'
+
+  msg.streaming = true
+  scrollToBottom()
+
+  if (startDelay) await sleep(startDelay)
+
+  for (let i = 0; i < text.length; i++) {
+    if (runCancelled) {
+      msg.streaming = false
+      return
+    }
+    msg.text += text[i]
+    scrollToBottom()
+
+    const ch = text[i]
+    if ('，。；：！」'.includes(ch)) {
+      await sleep(randomDelay(140, 260))
+    } else if (ch === ' ' || ch === '\n') {
+      await sleep(randomDelay(35, 80))
+    } else {
+      await sleep(randomDelay(18, 36))
+    }
+  }
+
+  msg.streaming = false
+}
+
 function cloneStage(stage) {
   return {
     ...stage,
     lines: [],
+    detailLines: [],
     state: 'waiting'
   }
 }
@@ -709,51 +777,6 @@ function ensureStageVisible(stageId) {
   return newStage
 }
 
-async function streamAssistantText(
-  text,
-  {
-    min = 40,
-    max = 85,
-    startDelay = 300,
-    endDelay = 0
-  } = {}
-) {
-  const msg = {
-    id: `${Date.now()}-${Math.random()}`,
-    type: 'message',
-    role: 'assistant',
-    text: '',
-    streaming: true,
-    time: '09:42'
-  }
-
-  pushMessage(msg)
-
-  if (startDelay) await sleep(startDelay)
-
-  for (let i = 0; i < text.length; i++) {
-    if (runCancelled) {
-      msg.streaming = false
-      return
-    }
-
-    msg.text += text[i]
-    scrollToBottom()
-
-    const ch = text[i]
-    if ('，。；：！」'.includes(ch)) {
-      await sleep(randomDelay(180, 360))
-    } else if (ch === ' ' || ch === '\n') {
-      await sleep(randomDelay(40, 90))
-    } else {
-      await sleep(randomDelay(min, max))
-    }
-  }
-
-  if (endDelay) await sleep(endDelay)
-  msg.streaming = false
-}
-
 async function streamStagePreparation(stageId) {
   const stage = ensureStageVisible(stageId)
   if (!stage) return
@@ -762,7 +785,7 @@ async function streamStagePreparation(stageId) {
   stage.lines = []
   scrollToBottom()
 
-  await sleep(randomDelay(250, 500))
+  await sleep(randomDelay(180, 320))
 
   for (const line of stage.linesTemplate) {
     if (runCancelled) return
@@ -774,10 +797,26 @@ async function streamStagePreparation(stageId) {
       if (runCancelled) return
       stage.lines[idx] += line[i]
       scrollToBottom()
-      await sleep(randomDelay(12, 28))
+      await sleep(randomDelay(10, 24))
     }
 
-    await sleep(randomDelay(150, 260))
+    await sleep(randomDelay(100, 220))
+  }
+}
+
+async function appendStageDetail(stageId, text) {
+  const stage = ensureStageVisible(stageId)
+  if (!stage) return
+
+  if (!stage.detailLines) stage.detailLines = []
+  stage.detailLines.push('')
+  const idx = stage.detailLines.length - 1
+
+  for (let i = 0; i < text.length; i++) {
+    if (runCancelled) return
+    stage.detailLines[idx] += text[i]
+    scrollToBottom()
+    await sleep(randomDelay(8, 18))
   }
 }
 
@@ -827,14 +866,8 @@ async function prepareCurrentStep() {
   statusText.value = flow.statusLabel
   sceneStatus.value = 'running'
 
-  await streamAssistantText(flow.thinkingText, {
-    min: 22,
-    max: 40,
-    startDelay: 120,
-    endDelay: 120
-  })
-
   await streamStagePreparation(flow.stageId)
+  await appendStageDetail(flow.stageId, `等待人工确认：${flow.statusLabel}`)
 
   awaitingConfirm.value = true
   statusText.value = `${flow.statusLabel} · 请点击“确认下一步”`
@@ -849,14 +882,21 @@ async function runCurrentStep() {
   statusText.value = `${flow.stepLabel}执行中`
 
   try {
+    await appendStageDetail(flow.stageId, `已人工确认，开始调用接口。`)
+
     const result = await flow.request()
 
-    markStageDone(flow.stageId, result?.last_status || flow.doneText)
+    if (result?.action) {
+      await appendStageDetail(flow.stageId, `动作返回：${result.action}`)
+    }
 
-    await streamAssistantText(
-      `${flow.doneText}${result?.last_status ? `\n返回状态：${result.last_status}` : ''}`,
-      { min: 18, max: 36, startDelay: 100, endDelay: 80 }
-    )
+    if (result?.last_status) {
+      await appendStageDetail(flow.stageId, `状态返回：${result.last_status}`)
+    } else {
+      await appendStageDetail(flow.stageId, `接口调用成功。`)
+    }
+
+    markStageDone(flow.stageId, result?.last_status || allStageTemplates.find(s => s.id === flow.stageId)?.summary)
 
     pendingStepIndex.value += 1
 
@@ -865,12 +905,6 @@ async function runCurrentStep() {
       currentStep.value = '完成'
       statusText.value = '任务已完成'
 
-      await streamAssistantText(
-        '真机流程已全部执行完成。当前保持聊天样式不变，整条任务仍然按单条对话中的阶段流式展开。',
-        { min: 20, max: 36, startDelay: 100, endDelay: 80 }
-      )
-
-      // 可选：结束时保存并 done
       try {
         await apiPost('/session/save')
         await apiPost('/session/done')
@@ -887,13 +921,8 @@ async function runCurrentStep() {
   } catch (err) {
     sceneStatus.value = 'error'
     statusText.value = '接口执行失败'
+    await appendStageDetail(flow.stageId, `调用失败：${err.message}`)
     markStageError(flow.stageId, `调用失败：${err.message}`)
-
-    await streamAssistantText(
-      `当前步骤执行失败：${err.message}`,
-      { min: 20, max: 36, startDelay: 100, endDelay: 80 }
-    )
-
     isBusy.value = false
   }
 }
@@ -910,9 +939,8 @@ async function startRealFlow() {
 
   pushMessage(createVoiceMessage('把原来的 mock 场景改为真机场景，目标是 cube，按真机流程执行。'))
 
-  await streamAssistantText(
-    '收到。已切换为真机场景，我会保留原有聊天框样式和输出格式，并在单条对话中分阶段流式展示。出于实机安全考虑，每次真正下发动作前都需要你手动确认。',
-    { min: 24, max: 42, startDelay: 180, endDelay: 120 }
+  await streamSingleAssistantMessage(
+    '收到。已切换为真机场景。我会保留原有聊天框样式和机器输出格式，并继续在单条对话中分阶段流式展示。后续不再额外发送新的助手气泡，所有执行思考、确认状态和接口结果都会融入下面对应阶段中。出于实机安全考虑，每次下发动作前都需要手动确认。'
   )
 
   if (!messages.value.find((m) => m.type === 'stage_group')) {
@@ -946,9 +974,12 @@ async function resetFlow() {
   flowStarted.value = false
   awaitingConfirm.value = false
   pendingStepIndex.value = -1
+  assistantMsgId.value = null
 
   stageGroup.value = {
-    ...stageGroup.value,
+    id: 'stage-group-1',
+    type: 'stage_group',
+    time: '09:42',
     stages: []
   }
 }
