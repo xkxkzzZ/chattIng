@@ -1,0 +1,846 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "默认模块",
+    "description": "\n临时工具型 API：同步执行动作，完成后再返回；出错直接返回错误码。\n\n## Features\n- Session 管理\n- 动作执行\n- 日志切换\n- JSONL 保存\n- OpenAPI 文档\n- CORS 跨域支持\n- 局域网设备可访问\n\n## Docs\n- Swagger UI: `/docs`\n- ReDoc: `/redoc`\n- OpenAPI JSON: `/openapi.json`\n",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "system"
+    },
+    {
+      "name": "session"
+    },
+    {
+      "name": "logs"
+    },
+    {
+      "name": "actions"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "deprecated": false,
+        "description": "",
+        "operationId": "health_health_get",
+        "tags": [
+          "system"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/server/info": {
+      "get": {
+        "summary": "Server Info",
+        "deprecated": false,
+        "description": "",
+        "operationId": "server_info_server_info_get",
+        "tags": [
+          "system"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/session": {
+      "get": {
+        "summary": "Get Session",
+        "deprecated": false,
+        "description": "",
+        "operationId": "get_session_session_get",
+        "tags": [
+          "session"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/session/start": {
+      "post": {
+        "summary": "Start Session",
+        "deprecated": false,
+        "description": "",
+        "operationId": "start_session_session_start_post",
+        "tags": [
+          "session"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRequest"
+              },
+              "example": {
+                "clutter_count": 4,
+                "target_name": "cube"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/session/save": {
+      "post": {
+        "summary": "Save Session",
+        "deprecated": false,
+        "description": "",
+        "operationId": "save_session_session_save_post",
+        "tags": [
+          "session"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/session/done": {
+      "post": {
+        "summary": "Done Session",
+        "deprecated": false,
+        "description": "",
+        "operationId": "done_session_session_done_post",
+        "tags": [
+          "session"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/session/reset": {
+      "post": {
+        "summary": "Reset Session",
+        "deprecated": false,
+        "description": "",
+        "operationId": "reset_session_session_reset_post",
+        "tags": [
+          "session"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/logs": {
+      "get": {
+        "summary": "Get Logs",
+        "deprecated": false,
+        "description": "",
+        "operationId": "get_logs_logs_get",
+        "tags": [
+          "logs"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LogRowResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Logs Logs Get"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/logs/toggle": {
+      "post": {
+        "summary": "Toggle Log Error",
+        "deprecated": false,
+        "description": "",
+        "operationId": "toggle_log_error_logs_toggle_post",
+        "tags": [
+          "logs"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleErrorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogRowResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/initarm": {
+      "post": {
+        "summary": "Action Initarm",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_initarm_actions_initarm_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/inithand": {
+      "post": {
+        "summary": "Action Inithand",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_inithand_actions_inithand_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/lift": {
+      "post": {
+        "summary": "Action Lift",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_lift_actions_lift_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/lower": {
+      "post": {
+        "summary": "Action Lower",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_lower_actions_lower_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/move_to": {
+      "post": {
+        "summary": "Action Move To",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_move_to_actions_move_to_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveToRequest"
+              },
+              "example": {
+                "name": "cup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/pull": {
+      "post": {
+        "summary": "Action Pull",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_pull_actions_pull_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideDistanceRequest"
+              },
+              "example": {
+                "dist_m": 0.1,
+                "side": "center"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/push": {
+      "post": {
+        "summary": "Action Push",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_push_actions_push_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideDistanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/actions/grasp": {
+      "post": {
+        "summary": "Action Grasp",
+        "deprecated": false,
+        "description": "",
+        "operationId": "action_grasp_actions_grasp_post",
+        "tags": [
+          "actions"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "out_path": {
+            "type": "string",
+            "title": "Out Path"
+          },
+          "last_status": {
+            "type": "string",
+            "title": "Last Status"
+          },
+          "logs_count": {
+            "type": "integer",
+            "title": "Logs Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "out_path",
+          "last_status",
+          "logs_count"
+        ],
+        "title": "ActionResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LogRowResponse": {
+        "properties": {
+          "t_video_s": {
+            "type": "number",
+            "title": "T Video S"
+          },
+          "step_id": {
+            "type": "integer",
+            "title": "Step Id"
+          },
+          "call": {
+            "type": "string",
+            "title": "Call"
+          },
+          "error_code": {
+            "type": "string",
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t_video_s",
+          "step_id",
+          "call",
+          "error_code"
+        ],
+        "title": "LogRowResponse"
+      },
+      "MoveToRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MoveToRequest",
+        "example": {
+          "name": "target"
+        }
+      },
+      "SideDistanceRequest": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right",
+              "middle"
+            ],
+            "title": "Side"
+          },
+          "dist_m": {
+            "type": "number",
+            "exclusiveMinimum": true,
+            "title": "Dist M",
+            "minimum": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "side",
+          "dist_m"
+        ],
+        "title": "SideDistanceRequest",
+        "example": {
+          "dist_m": 0.15,
+          "side": "left"
+        }
+      },
+      "StartRequest": {
+        "properties": {
+          "target_name": {
+            "type": "string",
+            "title": "Target Name"
+          },
+          "clutter_count": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Clutter Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_name",
+          "clutter_count"
+        ],
+        "title": "StartRequest",
+        "example": {
+          "clutter_count": 3,
+          "target_name": "apple"
+        }
+      },
+      "StateResponse": {
+        "properties": {
+          "started": {
+            "type": "boolean",
+            "title": "Started"
+          },
+          "target_name": {
+            "type": "string",
+            "title": "Target Name"
+          },
+          "clutter_count": {
+            "type": "integer",
+            "title": "Clutter Count"
+          },
+          "step_id": {
+            "type": "integer",
+            "title": "Step Id"
+          },
+          "out_path": {
+            "type": "string",
+            "title": "Out Path"
+          },
+          "last_error": {
+            "type": "string",
+            "title": "Last Error"
+          },
+          "last_status": {
+            "type": "string",
+            "title": "Last Status"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/LogRowResponse"
+            },
+            "type": "array",
+            "title": "Logs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "started",
+          "target_name",
+          "clutter_count",
+          "step_id",
+          "out_path",
+          "last_error",
+          "last_status",
+          "logs"
+        ],
+        "title": "StateResponse"
+      },
+      "ToggleErrorRequest": {
+        "properties": {
+          "step_id": {
+            "type": "integer",
+            "exclusiveMinimum": true,
+            "title": "Step Id",
+            "minimum": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_id"
+        ],
+        "title": "ToggleErrorRequest",
+        "example": {
+          "step_id": 1
+        }
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "responses": {},
+    "securitySchemes": {}
+  },
+  "servers": [],
+  "security": []
+}
