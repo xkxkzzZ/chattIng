@@ -1,8 +1,7 @@
 <template>
   <div class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-    <div
-      class="relative w-[390px] h-[844px] bg-white rounded-[44px] shadow-2xl shadow-slate-300/60 border border-slate-200/80 flex flex-col overflow-hidden"
-    >
+    <div class="relative w-[390px] h-[844px] bg-white rounded-[44px] shadow-2xl shadow-slate-300/60 border border-slate-200/80 flex flex-col overflow-hidden">
+      <!-- 顶部状态栏 -->
       <div class="flex items-center justify-between px-7 pt-4 pb-1 shrink-0">
         <span class="text-[11px] font-semibold text-slate-500">{{ phoneTime }}</span>
         <div class="flex items-center gap-1.5 text-slate-500">
@@ -15,6 +14,7 @@
         </div>
       </div>
 
+      <!-- 标题栏 -->
       <div class="flex items-center gap-3 px-5 py-3 border-b border-slate-100 shrink-0">
         <div class="relative shrink-0">
           <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow">
@@ -48,6 +48,7 @@
         </div>
       </div>
 
+      <!-- 消息区 -->
       <div ref="chatRef" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-slate-50/60" style="scrollbar-width:none">
         <div class="flex justify-center">
           <span class="text-[10px] text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-100 shadow-sm">
@@ -56,6 +57,7 @@
         </div>
 
         <template v-for="item in messages" :key="item.id">
+          <!-- 用户消息 -->
           <div
             v-if="item.type === 'message'"
             class="flex items-end gap-2"
@@ -70,8 +72,8 @@
               </svg>
             </div>
 
-            <div class="max-w-[76%] space-y-0.5">
-              <template v-if="item.role === 'human' && item.inputSource === 'voice'">
+            <div class="max-w-[78%] space-y-0.5">
+              <template v-if="item.role === 'human' && item.voiceStyle">
                 <div class="bg-blue-500 rounded-2xl rounded-br-md px-3.5 py-3 shadow-sm shadow-blue-200">
                   <div class="flex items-center justify-between mb-2.5">
                     <div class="flex items-center gap-1.5">
@@ -80,12 +82,12 @@
                       </svg>
                       <span class="text-[10px] text-blue-100 font-medium tracking-wide">语音识别</span>
                     </div>
-                    <span class="text-[10px] text-blue-200">{{ item.duration || '0:00' }}</span>
+                    <span class="text-[10px] text-blue-200">{{ item.duration }}</span>
                   </div>
 
                   <div class="flex items-end gap-[2.5px] h-6 mb-2.5">
                     <div
-                      v-for="(h, i) in item.waveBars || voiceBars"
+                      v-for="(h, i) in voiceBars"
                       :key="i"
                       class="rounded-full bg-white/70"
                       :style="`width:3px;height:${h * 1.05}px`"
@@ -97,14 +99,7 @@
                 <p class="text-[10px] text-slate-400 text-right pr-1">{{ item.time }}</p>
               </template>
 
-              <template v-else-if="item.role === 'human'">
-                <div class="bg-blue-500 rounded-2xl rounded-br-md px-3.5 py-2.5 shadow-sm shadow-blue-200">
-                  <p class="text-[13px] text-white leading-relaxed">{{ item.text }}</p>
-                </div>
-                <p class="text-[10px] text-slate-400 text-right pr-1">{{ item.time }}</p>
-              </template>
-
-              <template v-else>
+              <template v-else-if="item.role === 'assistant'">
                 <div class="bg-white border border-slate-100 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm">
                   <p class="text-[13px] text-slate-700 leading-relaxed">
                     {{ item.text }}
@@ -116,129 +111,188 @@
             </div>
           </div>
 
-          <div v-else class="mx-1">
-            <div
-              class="rounded-2xl border overflow-hidden shadow-sm"
-              :class="item.state === 'done' ? 'bg-white border-slate-200' : item.state === 'error' ? 'bg-rose-50/80 border-rose-200/60' : 'bg-sky-50/80 border-sky-200/60'"
-            >
-              <div class="flex items-center justify-between px-3.5 py-2.5">
-                <div class="flex items-center gap-2">
-                  <div
-                    class="w-6 h-6 rounded-lg flex items-center justify-center"
-                    :class="item.state === 'done' ? 'bg-emerald-100' : item.state === 'error' ? 'bg-rose-100' : 'bg-sky-100'"
-                  >
-                    <svg
-                      style="width:13px;height:13px"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      :class="item.state === 'done' ? 'text-emerald-600' : item.state === 'error' ? 'text-rose-600' : 'text-sky-600'"
-                    >
-                      <path v-if="item.state === 'done'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                      <path v-else-if="item.state === 'error'" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                      <path v-else stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                      <circle v-if="item.state === 'waiting' || item.state === 'running'" cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </div>
+          <!-- 阶段任务卡 -->
+          <div v-else-if="item.type === 'stage_group'" class="flex gap-2">
+            <div class="shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mt-1 shadow-sm">
+              <svg style="width:14px;height:14px" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5"/>
+              </svg>
+            </div>
 
+            <div class="flex-1 max-w-[82%]">
+              <div class="bg-white border border-slate-100 rounded-2xl rounded-tl-md px-3.5 py-3 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
                   <div>
-                    <div class="flex items-center gap-1.5">
-                      <span
-                        class="text-[10px] font-semibold uppercase tracking-wider"
-                        :class="item.state === 'done' ? 'text-slate-400' : item.state === 'error' ? 'text-rose-500' : 'text-sky-600'"
+                    <p class="text-[13px] font-semibold text-slate-800">Analyze instruction</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      At your service. I will clear obstacles, grasp the target, and place it into the basket.
+                    </p>
+                  </div>
+                  <span
+                    class="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                    :class="allStagesDone ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'"
+                  >
+                    {{ allStagesDone ? '已完成' : '执行中' }}
+                  </span>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div
+                    v-for="stage in item.stages"
+                    :key="stage.id"
+                    class="rounded-2xl border transition-all duration-300"
+                    :class="
+                      stage.state === 'done'
+                        ? 'border-slate-200 bg-slate-50/70'
+                        : stage.state === 'running'
+                          ? 'border-blue-200 bg-blue-50/70 shadow-sm'
+                          : 'border-slate-200 bg-white'
+                    "
+                  >
+                    <!-- 阶段头 -->
+                    <div class="px-3 py-2.5 flex items-start gap-2">
+                      <div
+                        class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                        :class="
+                          stage.state === 'done'
+                            ? 'bg-emerald-100 text-emerald-600'
+                            : stage.state === 'running'
+                              ? 'bg-blue-100 text-blue-600'
+                              : 'bg-slate-100 text-slate-400'
+                        "
                       >
-                        Tool Call
-                      </span>
-                      <code
-                        class="text-[11px] font-mono font-semibold"
-                        :class="item.state === 'done' ? 'text-slate-600' : item.state === 'error' ? 'text-rose-700' : 'text-sky-800'"
-                      >
-                        {{ item.name }}
-                      </code>
+                        <svg
+                          v-if="stage.state === 'done'"
+                          style="width:12px;height:12px"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+
+                        <svg
+                          v-else-if="stage.state === 'running'"
+                          class="animate-spin"
+                          style="width:12px;height:12px"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"/>
+                        </svg>
+
+                        <span v-else class="w-2 h-2 rounded-full bg-current"></span>
+                      </div>
+
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                          <p class="text-[13px] font-semibold text-slate-800">{{ stage.title }}</p>
+                          <span
+                            class="text-[10px] font-medium shrink-0"
+                            :class="
+                              stage.state === 'done'
+                                ? 'text-emerald-600'
+                                : stage.state === 'running'
+                                  ? 'text-blue-600'
+                                  : 'text-slate-400'
+                            "
+                          >
+                            {{
+                              stage.state === 'done'
+                                ? stage.doneLabel
+                                : stage.state === 'running'
+                                  ? '进行中'
+                                  : '等待中'
+                            }}
+                          </span>
+                        </div>
+
+                        <!-- 完成态：简略显示 -->
+                        <p
+                          v-if="stage.state === 'done'"
+                          class="text-[11px] text-slate-500 mt-1 leading-relaxed"
+                        >
+                          {{ stage.summary }}
+                        </p>
+
+                        <!-- 运行态：展开详细 -->
+                        <div v-else-if="stage.state === 'running'" class="mt-2">
+                          <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
+                            {{ stage.summary }}
+                          </p>
+
+                          <div class="space-y-1.5">
+                            <p
+                              v-for="(line, lineIndex) in stage.lines"
+                              :key="lineIndex"
+                              class="text-[11.5px] leading-relaxed text-slate-700"
+                            >
+                              <span class="text-blue-500 mr-1">•</span>{{ line }}
+                            </p>
+                          </div>
+
+                          <div class="flex items-center gap-1.5 mt-2">
+                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:0ms"></span>
+                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:150ms"></span>
+                            <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:300ms"></span>
+                            <span class="text-[10px] text-blue-500 ml-1">处理中…</span>
+                          </div>
+                        </div>
+
+                        <!-- 等待态 -->
+                        <p
+                          v-else
+                          class="text-[11px] text-slate-400 mt-1 leading-relaxed"
+                        >
+                          {{ stage.waitingText }}
+                        </p>
+                      </div>
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-0.5">{{ item.desc }}</p>
                   </div>
                 </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <template v-if="item.state === 'waiting'">
-                    <div class="flex gap-0.5">
-                      <span class="w-1 h-1 rounded-full bg-sky-400 animate-bounce" style="animation-delay:0ms"></span>
-                      <span class="w-1 h-1 rounded-full bg-sky-400 animate-bounce" style="animation-delay:150ms"></span>
-                      <span class="w-1 h-1 rounded-full bg-sky-400 animate-bounce" style="animation-delay:300ms"></span>
-                    </div>
-                    <span class="text-[10px] text-sky-500 font-medium">调用中</span>
-                  </template>
-
-                  <template v-else-if="item.state === 'running'">
-                    <svg class="w-3 h-3 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
-                      <path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"/>
-                    </svg>
-                    <span class="text-[10px] text-blue-500 font-medium">处理中</span>
-                  </template>
-
-                  <template v-else-if="item.state === 'error'">
-                    <span class="text-[10px] text-rose-500 font-medium">失败</span>
-                  </template>
-
-                  <template v-else>
-                    <span class="text-[10px] text-emerald-500 font-medium">完成</span>
-                  </template>
-                </div>
               </div>
 
-              <div v-if="item.summary" class="px-3.5 pb-3">
-                <div
-                  class="rounded-xl px-3 py-2 text-[11px] leading-relaxed"
-                  :class="item.state === 'done' ? 'bg-slate-50 text-slate-600' : item.state === 'error' ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'"
-                >
-                  {{ item.summary }}
-                </div>
-              </div>
+              <p class="text-[10px] text-slate-400 pl-1 mt-1">{{ item.time }}</p>
             </div>
           </div>
         </template>
       </div>
 
+      <!-- 底部面板 -->
       <div class="shrink-0 border-t border-slate-100 bg-white">
         <div class="flex items-center gap-3 px-5 py-2 bg-slate-50/70 border-b border-slate-100">
           <div class="flex items-center gap-1.5">
-            <span class="text-[10px] text-slate-400">当前步骤</span>
+            <span class="text-[10px] text-slate-400">步骤</span>
             <span class="text-[10px] font-semibold text-slate-600">{{ currentStep }}</span>
           </div>
 
           <span class="w-px h-3 bg-slate-200"></span>
 
           <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full" :class="isBusy ? 'bg-blue-400 animate-pulse' : 'bg-slate-300'"/>
+            <span class="w-1.5 h-1.5 rounded-full" :class="isBusy ? 'bg-blue-400 animate-pulse' : 'bg-slate-300'"></span>
             <span class="text-[10px] text-slate-400">{{ isBusy ? '自动执行中' : '空闲' }}</span>
           </div>
 
           <div class="ml-auto flex items-center gap-1">
-            <span class="text-[10px] text-slate-400">{{ taskSummary.objectName }}</span>
+            <span class="text-[10px] text-slate-400">{{ mockTask.objectName }}</span>
             <svg style="width:10px;height:10px" class="text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
-            <span class="text-[10px] text-slate-500 font-medium">{{ taskSummary.targetName }}</span>
+            <span class="text-[10px] text-slate-500 font-medium">{{ mockTask.targetName }}</span>
           </div>
         </div>
 
         <div class="px-4 py-3 space-y-3">
-          <div
-            class="flex items-center justify-center gap-1 h-10 transition-all"
-            :class="isListening ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-          >
+          <div class="flex items-center justify-center gap-1 h-10" :class="isListening ? 'opacity-100' : 'opacity-0 pointer-events-none'">
             <div
               v-for="(h, i) in liveWave"
               :key="i"
               class="rounded-full bg-blue-400 transition-all duration-75"
               :style="`width:3px;height:${h}px`"
             />
-            <span class="ml-2 text-[11px] text-blue-500 font-medium animate-pulse">
-              {{ fakeAsrPreview || '聆听中…' }}
-            </span>
+            <span class="ml-2 text-[11px] text-blue-500 font-medium animate-pulse">聆听中…</span>
           </div>
 
           <div class="flex items-center gap-2.5">
@@ -251,14 +305,10 @@
                 type="text"
                 placeholder="或输入文字指令…"
                 class="flex-1 bg-transparent text-[13px] text-slate-700 placeholder-slate-400 outline-none min-w-0"
-                :disabled="isBusy"
-                @keydown.enter="sendTextMessage"
               />
               <button
-                v-if="inputText.trim()"
-                class="shrink-0 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center disabled:opacity-50"
-                :disabled="isBusy"
-                @click="sendTextMessage"
+                v-if="inputText"
+                class="shrink-0 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center"
               >
                 <svg style="width:12px;height:12px" fill="white" viewBox="0 0 24 24">
                   <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -267,14 +317,12 @@
             </div>
 
             <button
-              class="relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-md transition-all duration-200 select-none active:scale-95"
-              :class="isListening ? 'bg-red-500 shadow-red-200 scale-110' : isBusy ? 'bg-slate-300 shadow-slate-200 cursor-not-allowed' : 'bg-blue-500 shadow-blue-200 hover:bg-blue-600'"
-              :disabled="isBusy"
               @mousedown="startListening"
               @mouseup="stopListening"
-              @mouseleave="stopListeningOnLeave"
               @touchstart.prevent="startListening"
               @touchend.prevent="stopListening"
+              class="relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-md transition-all duration-200 select-none active:scale-95"
+              :class="isListening ? 'bg-red-500 shadow-red-200 scale-110' : 'bg-blue-500 shadow-blue-200 hover:bg-blue-600'"
             >
               <span v-if="isListening" class="absolute inset-0 rounded-full bg-red-400/40 animate-ping"></span>
               <svg class="relative z-10" style="width:20px;height:20px" fill="white" viewBox="0 0 24 24">
@@ -287,12 +335,10 @@
             <div class="flex gap-1.5 flex-1 overflow-x-auto" style="scrollbar-width:none">
               <button
                 v-for="cmd in quickCmds"
-                :key="cmd.label"
-                class="shrink-0 text-[10px] bg-slate-50 border border-slate-200 text-slate-500 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 transition-colors whitespace-nowrap disabled:opacity-50"
-                :disabled="isBusy"
-                @click="usePresetCommand(cmd)"
+                :key="cmd"
+                class="shrink-0 text-[10px] bg-slate-50 border border-slate-200 text-slate-500 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 transition-colors whitespace-nowrap"
               >
-                {{ cmd.label }}
+                {{ cmd }}
               </button>
             </div>
 
@@ -303,6 +349,14 @@
               >
                 重置
               </button>
+              <button
+                class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
+                :class="isBusy || flowStarted ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'"
+                @click="startDemoFlow"
+                :disabled="isBusy || flowStarted"
+              >
+                {{ flowStarted ? '执行中' : '开始' }}
+              </button>
             </div>
           </div>
         </div>
@@ -312,59 +366,151 @@
 </template>
 
 <script setup>
-import { nextTick, ref, onMounted, onUnmounted } from 'vue'
-import { createChaoticGraspFlow, voiceCommandScripts } from './mockScripts'
+import { nextTick, ref, computed, onUnmounted } from 'vue'
 
 const chatRef = ref(null)
 const messages = ref([])
-const currentStep = ref('等待指令')
+const currentStep = ref('等待开始')
 const sceneStatus = ref('idle')
 const statusText = ref('硬件已连接 · 待机')
-const isStreaming = ref(false)
 const isBusy = ref(false)
 const inputText = ref('')
 const isListening = ref(false)
-const fakeAsrPreview = ref('')
-const phoneTime = ref(formatTime(new Date()))
+const flowStarted = ref(false)
 
-const taskSummary = ref({
-  objectName: '红色苹果',
-  targetName: '左侧篮子'
-})
-
+const phoneTime = ref('09:41')
 const voiceBars = [6, 11, 18, 10, 22, 15, 8, 20, 13, 17, 10, 6, 14, 22, 12, 9, 17, 11, 20, 14, 8, 16]
 const liveWave = ref(Array(36).fill(4))
 
+const mockTask = { objectName: '红色苹果', targetName: '左侧篮子' }
+const quickCmds = ['停止执行', '重新抓取', '返回原位', '查看状态']
+
 let waveTimer = null
-let clockTimer = null
-let listenStartAt = 0
-let asrPreviewTimer = null
-let isPointerDown = false
-let currentPendingVoiceText = ''
-let voiceScriptIndex = 0
+let runCancelled = false
 
-const quickCmds = [
-  { label: '抓红苹果放左篮子', text: '帮我把桌上那个红色的苹果抓起来，放到左边的篮子里。' },
-  { label: '继续执行', text: '继续执行当前抓取流程。' },
-  { label: '再清一次障碍', text: '如果还挡着就继续把障碍物移开。' }
-]
+const stageGroup = ref({
+  id: 'stage-group-1',
+  type: 'stage_group',
+  time: '09:42',
+  stages: [
+    {
+      id: 's1',
+      title: 'Analyze instruction',
+      doneLabel: '分析完成',
+      waitingText: '等待开始分析任务…',
+      summary: '解析用户目标，确认目标物体、放置区域及杂乱场景约束。',
+      linesTemplate: [
+        '接收到指令：抓取桌上的红色苹果并放入左侧篮子。',
+        '提取目标物体：red apple。',
+        '提取目标位置：left basket。',
+        '任务策略：先识别场景，再按需清障，最后执行抓取与放置。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's2',
+      title: 'Perceive cluttered scene',
+      doneLabel: '识别完成',
+      waitingText: '等待场景识别…',
+      summary: '识别到苹果、篮子及两处遮挡物，当前不可直接抓取。',
+      linesTemplate: [
+        '正在分析桌面视角与深度信息…',
+        '识别到目标：red apple。',
+        '识别到放置区域：basket_left。',
+        '检测到障碍物：snack box、plastic cup。',
+        '抓取窗口被遮挡，当前 graspable = false。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's3',
+      title: 'Clear first obstacle',
+      doneLabel: '纸盒已移开',
+      waitingText: '等待第一轮清障…',
+      summary: '移动到纸盒上方并向右推开，主遮挡减弱。',
+      linesTemplate: [
+        '正在移动到纸盒上方观察位…',
+        '局部检查结果：纸盒阻挡苹果主抓取通道。',
+        '规划动作：push right。',
+        '执行推障中…',
+        '纸盒已向右移开 72 mm。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's4',
+      title: 'Re-check graspability',
+      doneLabel: '复查完成',
+      waitingText: '等待复查抓取条件…',
+      summary: '纸盒移除后仍存在塑料杯干扰，尚不满足稳定抓取条件。',
+      linesTemplate: [
+        '正在重新评估苹果抓取窗口…',
+        '上方遮挡已明显减少。',
+        '但接近路径仍被 plastic cup 干扰。',
+        '当前判断：仍不建议直接抓取。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's5',
+      title: 'Clear second obstacle',
+      doneLabel: '塑料杯已移开',
+      waitingText: '等待第二轮清障…',
+      summary: '移动到塑料杯上方并拉离路径，抓取通道已打开。',
+      linesTemplate: [
+        '正在移动到塑料杯上方…',
+        '确认杯体位于手部接近路径右前侧。',
+        '规划动作：pull left-back。',
+        '执行拉障中…',
+        '塑料杯已移出抓取路径。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's6',
+      title: 'Grasp target',
+      doneLabel: '抓取完成',
+      waitingText: '等待执行抓取…',
+      summary: '苹果已被稳定抓取并成功抬升。',
+      linesTemplate: [
+        '第三次检查：目标已具备稳定抓取条件。',
+        '正在移动到苹果抓取预备位…',
+        '轨迹检查通过，无碰撞风险。',
+        '执行柔性抓取中…',
+        '苹果抓取成功。',
+        '正在抬升并确认稳定性…',
+        '未检测到滑移。'
+      ],
+      lines: [],
+      state: 'waiting'
+    },
+    {
+      id: 's7',
+      title: 'Place object',
+      doneLabel: '放置完成',
+      waitingText: '等待放置目标…',
+      summary: '目标已成功放入左侧篮子，任务完成。',
+      linesTemplate: [
+        '正在移动到左侧篮子上方…',
+        '已到达放置位。',
+        '执行释放动作中…',
+        '苹果已成功放入左侧篮子。',
+        '末端执行器已回到安全高度。'
+      ],
+      lines: [],
+      state: 'waiting'
+    }
+  ]
+})
 
-function formatTime(d) {
-  const hh = String(d.getHours()).padStart(2, '0')
-  const mm = String(d.getMinutes()).padStart(2, '0')
-  return `${hh}:${mm}`
-}
-
-function formatDuration(ms) {
-  const totalSec = Math.max(1, Math.round(ms / 1000))
-  const m = Math.floor(totalSec / 60)
-  const s = totalSec % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
+const allStagesDone = computed(() =>
+  stageGroup.value.stages.every((s) => s.state === 'done')
+)
 
 function scrollToBottom() {
   nextTick(() => {
@@ -372,161 +518,137 @@ function scrollToBottom() {
   })
 }
 
-function createId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function createWaveBars() {
-  return Array.from({ length: 22 }, () => Math.floor(Math.random() * 18) + 6)
+function pushMessage(item) {
+  messages.value.push(item)
+  scrollToBottom()
 }
 
-function pickMockVoiceText() {
-  const text = voiceCommandScripts[voiceScriptIndex % voiceCommandScripts.length]
-  voiceScriptIndex += 1
-  return text
-}
-
-function pushUserMessage({ text, inputSource = 'text', duration = '' }) {
-  messages.value.push({
-    id: createId(),
+function createVoiceMessage(text, duration = '0:04') {
+  return {
+    id: `${Date.now()}-${Math.random()}`,
     type: 'message',
     role: 'human',
-    text,
-    inputSource,
+    voiceStyle: true,
     duration,
-    waveBars: inputSource === 'voice' ? createWaveBars() : null,
-    time: formatTime(new Date())
-  })
-  scrollToBottom()
-}
-
-function pushAssistantMessage(text) {
-  messages.value.push({
-    id: createId(),
-    type: 'message',
-    role: 'assistant',
     text,
-    time: formatTime(new Date())
-  })
-  scrollToBottom()
+    time: '09:42'
+  }
 }
 
-async function streamAssistantMessage(text, speed = 20) {
-  isStreaming.value = true
+async function streamAssistantText(text, speed = 26) {
   const msg = {
-    id: createId(),
+    id: `${Date.now()}-${Math.random()}`,
     type: 'message',
     role: 'assistant',
     text: '',
     streaming: true,
-    time: formatTime(new Date())
+    time: '09:42'
   }
-  messages.value.push(msg)
-  scrollToBottom()
+  pushMessage(msg)
 
   for (let i = 0; i < text.length; i++) {
+    if (runCancelled) return
     msg.text += text[i]
     scrollToBottom()
     await sleep(speed)
   }
 
   msg.streaming = false
-  isStreaming.value = false
 }
 
-function pushToolCard(name, desc) {
-  const card = {
-    id: createId(),
-    type: 'skill',
-    name,
-    desc,
-    summary: '',
-    state: 'waiting'
-  }
-  messages.value.push(card)
-  scrollToBottom()
-  return card
-}
+async function runStage(stage, stepLabel, statusLabel) {
+  if (runCancelled) return
 
-async function runMockTool(item) {
-  currentStep.value = item.step
-  sceneStatus.value = item.status
-  statusText.value = item.statusText
-
-  const card = pushToolCard(item.name, item.desc)
-  await sleep(250)
-  card.state = 'running'
-  scrollToBottom()
-
-  await sleep(item.delay || 900)
-
-  card.summary = item.summary || '调用完成。'
-  card.state = 'done'
-  scrollToBottom()
-}
-
-async function runFlow() {
-  if (isBusy.value) return
-
-  isBusy.value = true
+  currentStep.value = stepLabel
+  statusText.value = statusLabel
   sceneStatus.value = 'running'
-  statusText.value = '准备执行任务'
 
-  try {
-    const flow = createChaoticGraspFlow()
+  stage.state = 'running'
+  stage.lines = []
+  scrollToBottom()
 
-    for (const item of flow) {
-      currentStep.value = item.step
-      sceneStatus.value = item.status
-      statusText.value = item.statusText
+  for (const line of stage.linesTemplate) {
+    if (runCancelled) return
+    stage.lines.push('')
+    const idx = stage.lines.length - 1
 
-      if (item.kind === 'assistant') {
-        await streamAssistantMessage(item.text, 18)
-      } else if (item.kind === 'tool') {
-        await runMockTool(item)
-      }
+    for (let i = 0; i < line.length; i++) {
+      if (runCancelled) return
+      stage.lines[idx] += line[i]
+      scrollToBottom()
+      await sleep(14)
     }
 
+    await sleep(260)
+  }
+
+  stage.state = 'done'
+  scrollToBottom()
+  await sleep(350)
+}
+
+async function startDemoFlow() {
+  if (isBusy.value || flowStarted.value) return
+
+  isBusy.value = true
+  flowStarted.value = true
+  runCancelled = false
+  sceneStatus.value = 'running'
+  statusText.value = '开始执行任务'
+  currentStep.value = '接收语音指令'
+
+  pushMessage(createVoiceMessage('帮我把桌上那个红色的苹果抓起来，放到左边的篮子里。'))
+
+  await sleep(300)
+  await streamAssistantText('收到。我将先分析杂乱场景中的目标和障碍物，再逐步清障并完成抓取放置。', 22)
+
+  if (!messages.value.find((m) => m.type === 'stage_group')) {
+    pushMessage(stageGroup.value)
+  }
+
+  const stages = stageGroup.value.stages
+  await runStage(stages[0], '任务理解', '分析指令中')
+  await runStage(stages[1], '场景识别', '识别杂乱场景中')
+  await runStage(stages[2], '第一次清障', '移开纸盒中')
+  await runStage(stages[3], '抓取复查', '重新评估抓取条件')
+  await runStage(stages[4], '第二次清障', '移开塑料杯中')
+  await runStage(stages[5], '执行抓取', '抓取苹果中')
+  await runStage(stages[6], '执行放置', '放置目标中')
+
+  if (!runCancelled) {
     sceneStatus.value = 'done'
     statusText.value = '任务已完成'
     currentStep.value = '完成'
-  } catch (err) {
-    console.error(err)
-    sceneStatus.value = 'error'
-    statusText.value = '流程执行异常'
-    currentStep.value = '中断'
-    await streamAssistantMessage('模拟执行过程中出现异常，流程已停止。', 18)
-  } finally {
-    isBusy.value = false
+    await streamAssistantText('任务完成。系统已在杂乱场景中依次完成识别、两轮清障、抓取和放置，红色苹果已稳定放入左侧篮子。', 22)
+  }
+
+  isBusy.value = false
+}
+
+function resetFlow() {
+  runCancelled = true
+  messages.value = []
+  currentStep.value = '等待开始'
+  sceneStatus.value = 'idle'
+  statusText.value = '硬件已连接 · 待机'
+  isBusy.value = false
+  flowStarted.value = false
+  stageGroup.value = {
+    ...stageGroup.value,
+    stages: stageGroup.value.stages.map((s) => ({
+      ...s,
+      state: 'waiting',
+      lines: []
+    }))
   }
 }
 
-async function handleUserCommand(text, inputSource = 'text', duration = '') {
-  const cleaned = (text || '').trim()
-  if (!cleaned) return
-
-  pushUserMessage({
-    text: cleaned,
-    inputSource,
-    duration
-  })
-
-  await runFlow()
-}
-
-async function sendTextMessage() {
-  const text = inputText.value.trim()
-  if (!text || isBusy.value) return
-  inputText.value = ''
-  await handleUserCommand(text, 'text')
-}
-
-function usePresetCommand(cmd) {
-  if (isBusy.value) return
-  inputText.value = cmd.text
-}
-
-function startLiveWave() {
+function startListening() {
+  isListening.value = true
   clearInterval(waveTimer)
   waveTimer = setInterval(() => {
     liveWave.value = liveWave.value.map(() =>
@@ -535,94 +657,19 @@ function startLiveWave() {
   }, 80)
 }
 
-function stopLiveWave() {
-  clearInterval(waveTimer)
-  waveTimer = null
-  liveWave.value = Array(36).fill(4)
-}
-
-function startFakeAsrPreview() {
-  clearInterval(asrPreviewTimer)
-  fakeAsrPreview.value = '聆听中…'
-
-  let dots = 0
-  asrPreviewTimer = setInterval(() => {
-    dots = (dots + 1) % 4
-    const partial = currentPendingVoiceText.slice(0, Math.min(currentPendingVoiceText.length, 4 + dots * 4))
-    fakeAsrPreview.value = partial ? `识别中：${partial}` : '聆听中…'
-  }, 180)
-}
-
-function stopFakeAsrPreview() {
-  clearInterval(asrPreviewTimer)
-  asrPreviewTimer = null
-  fakeAsrPreview.value = ''
-}
-
-function startListening() {
-  if (isBusy.value || isListening.value) return
-  isPointerDown = true
-  isListening.value = true
-  listenStartAt = Date.now()
-  currentPendingVoiceText = pickMockVoiceText()
-  startLiveWave()
-  startFakeAsrPreview()
-}
-
-async function stopListening() {
-  if (!isListening.value) return
-  isPointerDown = false
+function stopListening() {
   isListening.value = false
-  stopLiveWave()
-  stopFakeAsrPreview()
+  clearInterval(waveTimer)
+  liveWave.value = Array(36).fill(4)
 
-  const duration = formatDuration(Date.now() - listenStartAt)
-  const transcript = currentPendingVoiceText || '帮我把桌上那个红色的苹果抓起来，放到左边的篮子里。'
-  currentPendingVoiceText = ''
-
-  await sleep(220)
-  await handleUserCommand(transcript, 'voice', duration)
-}
-
-function stopListeningOnLeave() {
-  if (isPointerDown && isListening.value) {
-    stopListening()
+  if (!flowStarted.value && !isBusy.value) {
+    startDemoFlow()
   }
 }
 
-function resetFlow() {
-  stopLiveWave()
-  stopFakeAsrPreview()
-  isPointerDown = false
-  currentPendingVoiceText = ''
-  messages.value = []
-  currentStep.value = '等待指令'
-  sceneStatus.value = 'idle'
-  statusText.value = '硬件已连接 · 待机'
-  isStreaming.value = false
-  isBusy.value = false
-  inputText.value = ''
-  isListening.value = false
-
-  pushAssistantMessage(
-    '你好，我是灵巧手控制助手。当前为演示模式：语音输入和工具返回都使用 mock 数据。'
-  )
-}
-
-onMounted(() => {
-  clockTimer = setInterval(() => {
-    phoneTime.value = formatTime(new Date())
-  }, 20000)
-
-  pushAssistantMessage(
-    '你好，我是灵巧手控制助手。请按住麦克风说出任务，例如“帮我把桌上那个红色的苹果抓起来，放到左边的篮子里”。'
-  )
-})
-
 onUnmounted(() => {
+  runCancelled = true
   clearInterval(waveTimer)
-  clearInterval(clockTimer)
-  clearInterval(asrPreviewTimer)
 })
 </script>
 
