@@ -208,14 +208,23 @@
                           </span>
                         </div>
 
-                        <p
-                          v-if="stage.state === 'done'"
-                          class="text-[11px] text-slate-500 mt-1 leading-relaxed"
-                        >
-                          {{ stage.summary }}
-                        </p>
+                        <div v-if="stage.state === 'done'" class="mt-1">
+  <p class="text-[11px] text-slate-500 leading-relaxed">
+    {{ stage.summary }}
+  </p>
 
-                        <div v-else-if="stage.state === 'running'" class="mt-2">
+  <div v-if="stage.detailLines?.length" class="space-y-1.5 mt-2">
+    <p
+      v-for="(line, lineIndex) in stage.detailLines"
+      :key="`done-detail-${lineIndex}`"
+      class="text-[11.5px] leading-relaxed text-slate-700"
+    >
+      <span class="text-emerald-500 mr-1">•</span>{{ line }}
+    </p>
+  </div>
+</div>
+
+<div v-else-if="stage.state === 'running'" class="mt-2">
   <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
     {{ stage.summary }}
   </p>
@@ -246,28 +255,12 @@
   </div>
 </div>
 
-<div v-else-if="stage.state === 'done'" class="mt-1">
-  <p class="text-[11px] text-slate-500 leading-relaxed">
-    {{ stage.summary }}
-  </p>
-
-  <div v-if="stage.detailLines?.length" class="space-y-1.5 mt-2">
-    <p
-      v-for="(line, lineIndex) in stage.detailLines"
-      :key="`done-detail-${lineIndex}`"
-      class="text-[11.5px] leading-relaxed text-slate-700"
-    >
-      <span class="text-emerald-500 mr-1">•</span>{{ line }}
-    </p>
-  </div>
-</div>
-
-                        <p
-                          v-else
-                          class="text-[11px] text-slate-400 mt-1 leading-relaxed"
-                        >
-                          {{ stage.waitingText }}
-                        </p>
+<p
+  v-else
+  class="text-[11px] text-slate-400 mt-1 leading-relaxed"
+>
+  {{ stage.waitingText }}
+</p>
                       </div>
                     </div>
                   </div>
@@ -394,15 +387,20 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { nextTick, ref, computed, onUnmounted } from 'vue'
+import { robotApi } from '@/api/robotApi'
+import {
+  createRealMachineFlow,
+  createStageTemplates,
+  cloneStage,
+  type StageItem
+} from '@/flow/realMachineFlow'
 
-const API_BASE = 'http://192.168.1.87:8080'
-
-const chatRef = ref(null)
-const messages = ref([])
+const chatRef = ref<HTMLElement | null>(null)
+const messages = ref<any[]>([])
 const currentStep = ref('等待开始')
-const sceneStatus = ref('idle')
+const sceneStatus = ref<'idle' | 'running' | 'done' | 'error'>('idle')
 const statusText = ref('硬件已连接 · 待机')
 const isBusy = ref(false)
 const inputText = ref('')
@@ -413,250 +411,23 @@ const phoneTime = ref('09:41')
 const voiceBars = [6, 11, 18, 10, 22, 15, 8, 20, 13, 17, 10, 6, 14, 22, 12, 9, 17, 11, 20, 14, 8, 16]
 const liveWave = ref(Array(36).fill(4))
 
-const realTask = { objectName: 'cube', targetName: 'starfruit' }
-const quickCmds = ['停止执行', '重新抓取', '返回原位', '查看状态']
+const realTask = { objectName: 'cube', targetName: 'cup' }
 
-let waveTimer = null
+let waveTimer: ReturnType<typeof setInterval> | null = null
 let runCancelled = false
+
+const flow = createRealMachineFlow()
+const stageTemplates = createStageTemplates()
 
 const pendingStepIndex = ref(-1)
 const awaitingConfirm = ref(false)
-const assistantMsgId = ref(null)
-
-const allStageTemplates = [
-  {
-    id: 's1',
-    title: 'Create session',
-    doneLabel: '会话已创建',
-    waitingText: '等待创建真机会话…',
-    summary: '创建实机会话，写入目标 cube 和 clutter_count=4。',
-    detailLines: [],
-    linesTemplate: [
-      '已切换为真机场景。',
-      '目标物设置为 cube。',
-      '杂乱物数量设置为 4。',
-      '出于安全考虑，创建 session 前需要人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's2',
-    title: 'Init arm',
-    doneLabel: '机械臂已初始化',
-    waitingText: '等待初始化机械臂…',
-    summary: '执行 initarm，建立安全初始位。',
-    detailLines: [],
-    linesTemplate: [
-      'session 已建立。',
-      '准备执行 initarm。',
-      '当前先让机械臂回到安全初始状态。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's3',
-    title: 'Init hand',
-    doneLabel: '灵巧手已初始化',
-    waitingText: '等待初始化灵巧手…',
-    summary: '执行 inithand，准备后续接近动作。',
-    detailLines: [],
-    linesTemplate: [
-      '机械臂状态正常。',
-      '准备执行 inithand。',
-      '先统一手部姿态，再进入接近阶段。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's4',
-    title: 'Move to starfruit',
-    doneLabel: '已到达 starfruit',
-    waitingText: '等待移动到 starfruit…',
-    summary: '执行 move_to(starfruit)，移动到目标附近工作位。',
-    detailLines: [],
-    linesTemplate: [
-      '当前目标位置为 starfruit。',
-      '准备执行 move_to(starfruit)。',
-      '移动到位后再进入接触阶段。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's5',
-    title: 'Lower',
-    doneLabel: '已下探',
-    waitingText: '等待 lower…',
-    summary: '执行 lower，进入接触准备位。',
-    detailLines: [],
-    linesTemplate: [
-      '已到达 starfruit 附近工作位。',
-      '准备执行 lower。',
-      '下探动作直接影响实机接触安全。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's6',
-    title: 'Push center 0.1m',
-    doneLabel: '已推送',
-    waitingText: '等待 push…',
-    summary: '执行 push(dist_m=0.1, side=center)。',
-    detailLines: [],
-    linesTemplate: [
-      '准备沿 center 方向推送。',
-      '推送距离设定为 0.1m。',
-      '本次采用同步动作接口执行。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's7',
-    title: 'Lift',
-    doneLabel: '已抬升',
-    waitingText: '等待第一次 lift…',
-    summary: '执行第一次 lift，退出接触区。',
-    detailLines: [],
-    linesTemplate: [
-      '推送动作完成。',
-      '准备执行第一次 lift。',
-      '先回到安全高度，再切入抓取阶段。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's8',
-    title: 'Re-init hand',
-    doneLabel: '手部已复位',
-    waitingText: '等待第二次 inithand…',
-    summary: '执行第二次 inithand，准备抓取。',
-    detailLines: [],
-    linesTemplate: [
-      '即将从推送阶段切换到抓取阶段。',
-      '准备再次执行 inithand。',
-      '这样可统一抓取前手部状态。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's9',
-    title: 'Grasp',
-    doneLabel: '已抓取',
-    waitingText: '等待 grasp…',
-    summary: '执行 grasp，完成目标抓取。',
-    detailLines: [],
-    linesTemplate: [
-      '抓取前置条件已满足。',
-      '准备执行 grasp。',
-      '当前保持单步确认机制。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  },
-  {
-    id: 's10',
-    title: 'Lift after grasp',
-    doneLabel: '任务完成',
-    waitingText: '等待最终 lift…',
-    summary: '执行最终 lift，抓取后抬升到安全位。',
-    detailLines: [],
-    linesTemplate: [
-      '抓取动作已完成。',
-      '准备执行最终 lift。',
-      '抬升到安全位后结束本轮实机流程。',
-      '执行前等待人工确认。'
-    ],
-    lines: [],
-    state: 'waiting'
-  }
-]
-
-const realFlow = [
-  {
-    stageId: 's1',
-    stepLabel: '创建会话',
-    statusLabel: '等待确认 create session',
-    request: () => apiPost('/session/start', {
-      clutter_count: 4,
-      target_name: 'cube'
-    })
-  },
-  {
-    stageId: 's2',
-    stepLabel: '初始化机械臂',
-    statusLabel: '等待确认 initarm',
-    request: () => apiPost('/actions/initarm')
-  },
-  {
-    stageId: 's3',
-    stepLabel: '初始化灵巧手',
-    statusLabel: '等待确认 inithand',
-    request: () => apiPost('/actions/inithand')
-  },
-  {
-    stageId: 's4',
-    stepLabel: '移动到 starfruit',
-    statusLabel: '等待确认 move_to(starfruit)',
-    request: () => apiPost('/actions/move_to', { name: 'starfruit' })
-  },
-  {
-    stageId: 's5',
-    stepLabel: '下探',
-    statusLabel: '等待确认 lower',
-    request: () => apiPost('/actions/lower')
-  },
-  {
-    stageId: 's6',
-    stepLabel: '中心推送',
-    statusLabel: '等待确认 push(0.1, center)',
-    request: () => apiPost('/actions/push', { dist_m: 0.1, side: 'center' })
-  },
-  {
-    stageId: 's7',
-    stepLabel: '第一次抬升',
-    statusLabel: '等待确认 lift',
-    request: () => apiPost('/actions/lift')
-  },
-  {
-    stageId: 's8',
-    stepLabel: '手部复位',
-    statusLabel: '等待确认 inithand',
-    request: () => apiPost('/actions/inithand')
-  },
-  {
-    stageId: 's9',
-    stepLabel: '执行抓取',
-    statusLabel: '等待确认 grasp',
-    request: () => apiPost('/actions/grasp')
-  },
-  {
-    stageId: 's10',
-    stepLabel: '最终抬升',
-    statusLabel: '等待确认 final lift',
-    request: () => apiPost('/actions/lift')
-  }
-]
+const assistantMsgId = ref<string | null>(null)
 
 const stageGroup = ref({
   id: 'stage-group-1',
   type: 'stage_group',
   time: '09:42',
-  stages: []
+  stages: [] as StageItem[]
 })
 
 const allStagesDone = computed(() =>
@@ -669,29 +440,31 @@ const canConfirmNextStep = computed(() =>
   !isBusy.value &&
   awaitingConfirm.value &&
   pendingStepIndex.value >= 0 &&
-  pendingStepIndex.value < realFlow.length
+  pendingStepIndex.value < flow.length
 )
 
 function scrollToBottom() {
   nextTick(() => {
-    if (chatRef.value) chatRef.value.scrollTop = chatRef.value.scrollHeight
+    if (chatRef.value) {
+      chatRef.value.scrollTop = chatRef.value.scrollHeight
+    }
   })
 }
 
-function sleep(ms) {
+function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function randomDelay(min, max) {
+function randomDelay(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
-function pushMessage(item) {
+function pushMessage(item: any) {
   messages.value.push(item)
   scrollToBottom()
 }
 
-function createVoiceMessage(text, duration = '0:04') {
+function createVoiceMessage(text: string, duration = '0:04') {
   return {
     id: `${Date.now()}-${Math.random()}`,
     type: 'message',
@@ -723,7 +496,7 @@ function getAssistantMessage() {
   )
 }
 
-async function streamSingleAssistantMessage(text, { append = false, startDelay = 150 } = {}) {
+async function streamSingleAssistantMessage(text: string, append = false) {
   const msg = getAssistantMessage() || createAssistantMessage()
 
   if (!append) msg.text = ''
@@ -732,13 +505,12 @@ async function streamSingleAssistantMessage(text, { append = false, startDelay =
   msg.streaming = true
   scrollToBottom()
 
-  if (startDelay) await sleep(startDelay)
-
   for (let i = 0; i < text.length; i++) {
     if (runCancelled) {
       msg.streaming = false
       return
     }
+
     msg.text += text[i]
     scrollToBottom()
 
@@ -748,36 +520,27 @@ async function streamSingleAssistantMessage(text, { append = false, startDelay =
     } else if (ch === ' ' || ch === '\n') {
       await sleep(randomDelay(35, 80))
     } else {
-      await sleep(randomDelay(18, 36))
+      await sleep(randomDelay(18, 34))
     }
   }
 
   msg.streaming = false
 }
 
-function cloneStage(stage) {
-  return {
-    ...stage,
-    lines: [],
-    detailLines: [],
-    state: 'waiting'
-  }
-}
-
-function ensureStageVisible(stageId) {
+function ensureStageVisible(stageId: string) {
   const exists = stageGroup.value.stages.find((s) => s.id === stageId)
   if (exists) return exists
 
-  const template = allStageTemplates.find((s) => s.id === stageId)
+  const template = stageTemplates.find((s) => s.id === stageId)
   if (!template) return null
 
-  const newStage = cloneStage(template)
-  stageGroup.value.stages.push(newStage)
+  const stage = cloneStage(template)
+  stageGroup.value.stages.push(stage)
   scrollToBottom()
-  return newStage
+  return stage
 }
 
-async function streamStagePreparation(stageId) {
+async function streamStagePreparation(stageId: string) {
   const stage = ensureStageVisible(stageId)
   if (!stage) return
 
@@ -785,7 +548,7 @@ async function streamStagePreparation(stageId) {
   stage.lines = []
   scrollToBottom()
 
-  await sleep(randomDelay(180, 320))
+  await sleep(randomDelay(180, 300))
 
   for (const line of stage.linesTemplate) {
     if (runCancelled) return
@@ -797,18 +560,17 @@ async function streamStagePreparation(stageId) {
       if (runCancelled) return
       stage.lines[idx] += line[i]
       scrollToBottom()
-      await sleep(randomDelay(10, 24))
+      await sleep(randomDelay(10, 22))
     }
 
-    await sleep(randomDelay(100, 220))
+    await sleep(randomDelay(100, 180))
   }
 }
 
-async function appendStageDetail(stageId, text) {
+async function appendStageDetail(stageId: string, text: string) {
   const stage = ensureStageVisible(stageId)
   if (!stage) return
 
-  if (!stage.detailLines) stage.detailLines = []
   stage.detailLines.push('')
   const idx = stage.detailLines.length - 1
 
@@ -820,15 +582,15 @@ async function appendStageDetail(stageId, text) {
   }
 }
 
-function markStageDone(stageId, summaryText) {
+function markStageDone(stageId: string, summary?: string) {
   const stage = stageGroup.value.stages.find((s) => s.id === stageId)
   if (!stage) return
   stage.state = 'done'
-  if (summaryText) stage.summary = summaryText
+  if (summary) stage.summary = summary
   scrollToBottom()
 }
 
-function markStageError(stageId, errorText) {
+function markStageError(stageId: string, errorText: string) {
   const stage = stageGroup.value.stages.find((s) => s.id === stageId)
   if (!stage) return
   stage.state = 'done'
@@ -837,77 +599,55 @@ function markStageError(stageId, errorText) {
   scrollToBottom()
 }
 
-async function apiPost(path, body) {
-  const resp = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  })
-
-  const data = await resp.json().catch(() => ({}))
-
-  if (!resp.ok || data?.ok === false) {
-    const msg =
-      data?.detail?.[0]?.msg ||
-      data?.last_status ||
-      data?.last_error ||
-      `HTTP ${resp.status}`
-    throw new Error(msg)
-  }
-
-  return data
-}
-
 async function prepareCurrentStep() {
-  const flow = realFlow[pendingStepIndex.value]
-  if (!flow) return
+  const step = flow[pendingStepIndex.value]
+  if (!step) return
 
-  currentStep.value = flow.stepLabel
-  statusText.value = flow.statusLabel
+  currentStep.value = step.stepLabel
+  statusText.value = step.statusLabel
   sceneStatus.value = 'running'
 
-  await streamStagePreparation(flow.stageId)
-  await appendStageDetail(flow.stageId, `等待人工确认：${flow.statusLabel}`)
+  await streamStagePreparation(step.stageId)
+  await appendStageDetail(step.stageId, `阶段就绪：${step.statusLabel}`)
 
   awaitingConfirm.value = true
-  statusText.value = `${flow.statusLabel} · 请点击“确认下一步”`
 }
 
 async function runCurrentStep() {
-  const flow = realFlow[pendingStepIndex.value]
-  if (!flow) return
+  const step = flow[pendingStepIndex.value]
+  if (!step) return
 
   isBusy.value = true
   awaitingConfirm.value = false
-  statusText.value = `${flow.stepLabel}执行中`
+  statusText.value = `${step.stepLabel}执行中`
 
   try {
-    await appendStageDetail(flow.stageId, `已人工确认，开始调用接口。`)
+    await appendStageDetail(step.stageId, '动作开始执行。')
 
-    const result = await flow.request()
+    const result = await step.execute()
 
     if (result?.action) {
-      await appendStageDetail(flow.stageId, `动作返回：${result.action}`)
+      await appendStageDetail(step.stageId, `动作返回：${result.action}`)
     }
 
     if (result?.last_status) {
-      await appendStageDetail(flow.stageId, `状态返回：${result.last_status}`)
+      await appendStageDetail(step.stageId, `状态返回：${result.last_status}`)
     } else {
-      await appendStageDetail(flow.stageId, `接口调用成功。`)
+      await appendStageDetail(step.stageId, '接口返回成功。')
     }
 
-    markStageDone(flow.stageId, result?.last_status || allStageTemplates.find(s => s.id === flow.stageId)?.summary)
+    markStageDone(step.stageId, result?.last_status || undefined)
 
     pendingStepIndex.value += 1
 
-    if (pendingStepIndex.value >= realFlow.length) {
+    if (pendingStepIndex.value >= flow.length) {
       sceneStatus.value = 'done'
       currentStep.value = '完成'
       statusText.value = '任务已完成'
 
       try {
-        await apiPost('/session/save')
-        await apiPost('/session/done')
+        await robotApi.saveSession()
+        await robotApi.doneSession()
       } catch (e) {
         console.warn('session save/done failed:', e)
       }
@@ -918,11 +658,11 @@ async function runCurrentStep() {
 
     isBusy.value = false
     await prepareCurrentStep()
-  } catch (err) {
+  } catch (err: any) {
     sceneStatus.value = 'error'
     statusText.value = '接口执行失败'
-    await appendStageDetail(flow.stageId, `调用失败：${err.message}`)
-    markStageError(flow.stageId, `调用失败：${err.message}`)
+    await appendStageDetail(step.stageId, `调用失败：${err.message}`)
+    markStageError(step.stageId, `调用失败：${err.message}`)
     isBusy.value = false
   }
 }
@@ -940,7 +680,7 @@ async function startRealFlow() {
   pushMessage(createVoiceMessage('把原来的 mock 场景改为真机场景，目标是 cube，按真机流程执行。'))
 
   await streamSingleAssistantMessage(
-    '收到。已切换为真机场景。我会保留原有聊天框样式和机器输出格式，并继续在单条对话中分阶段流式展示。后续不再额外发送新的助手气泡，所有执行思考、确认状态和接口结果都会融入下面对应阶段中。出于实机安全考虑，每次下发动作前都需要手动确认。'
+    '收到。当前已切换为真机场景，聊天框样式和机器输出格式保持不变。下面仍然只保留一条助手消息，后续执行过程会继续融合到下方分阶段卡片中，按真实动作链路逐步展开。'
   )
 
   if (!messages.value.find((m) => m.type === 'stage_group')) {
@@ -961,7 +701,7 @@ async function resetFlow() {
   runCancelled = true
 
   try {
-    await apiPost('/session/reset')
+    await robotApi.resetSession()
   } catch (e) {
     console.warn('session reset failed:', e)
   }
@@ -986,7 +726,8 @@ async function resetFlow() {
 
 function startListening() {
   isListening.value = true
-  clearInterval(waveTimer)
+  if (waveTimer) clearInterval(waveTimer)
+
   waveTimer = setInterval(() => {
     liveWave.value = liveWave.value.map(() =>
       Math.random() < 0.3 ? Math.random() * 6 + 2 : Math.random() * 22 + 4
@@ -996,7 +737,7 @@ function startListening() {
 
 function stopListening() {
   isListening.value = false
-  clearInterval(waveTimer)
+  if (waveTimer) clearInterval(waveTimer)
   liveWave.value = Array(36).fill(4)
 
   if (!flowStarted.value && !isBusy.value) {
@@ -1006,6 +747,6 @@ function stopListening() {
 
 onUnmounted(() => {
   runCancelled = true
-  clearInterval(waveTimer)
+  if (waveTimer) clearInterval(waveTimer)
 })
 </script>
