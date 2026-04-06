@@ -275,7 +275,7 @@
 
       <!-- 底部面板 -->
       <div class="shrink-0 border-t border-slate-100 bg-white">
-        <div class="flex items-center gap-3 px-5 py-2 bg-slate-50/70 border-b border-slate-100">
+        <!-- <div class="flex items-center gap-3 px-5 py-2 bg-slate-50/70 border-b border-slate-100">
           <div class="flex items-center gap-1.5">
             <span class="text-[10px] text-slate-400">步骤</span>
             <span class="text-[10px] font-semibold text-slate-600">{{ currentStep }}</span>
@@ -295,7 +295,7 @@
             </svg>
             <span class="text-[10px] text-slate-500 font-medium">{{ realTask.targetName }}</span>
           </div>
-        </div>
+        </div> -->
 
         <div class="px-4 py-3 space-y-3">
           <div class="flex items-center justify-center gap-1 h-10" :class="isListening ? 'opacity-100' : 'opacity-0 pointer-events-none'">
@@ -344,7 +344,14 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-2">
+          
+        </div>
+      </div>
+      
+    </div>
+    
+  </div>
+  <div class="flex items-center gap-2">
             <div class="flex gap-1.5 flex-1 overflow-x-auto" style="scrollbar-width:none">
               <button
                 v-for="cmd in quickCmds"
@@ -382,10 +389,6 @@
               </button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
 <script setup lang="ts">
 import { nextTick, ref, computed, onUnmounted } from 'vue'
