@@ -411,7 +411,7 @@ const phoneTime = ref('09:41')
 const voiceBars = [6, 11, 18, 10, 22, 15, 8, 20, 13, 17, 10, 6, 14, 22, 12, 9, 17, 11, 20, 14, 8, 16]
 const liveWave = ref(Array(36).fill(4))
 
-const realTask = { objectName: 'cube', targetName: 'cup' }
+const realTask = { objectName: 'cube', targetName: 'starfruit' }
 
 let waveTimer: ReturnType<typeof setInterval> | null = null
 let runCancelled = false
@@ -622,49 +622,25 @@ async function runCurrentStep() {
   statusText.value = `${step.stepLabel}执行中`
 
   try {
-    await appendStageDetail(
-      step.stageId,
-      `开始执行 ${step.actionName}。`
-    )
+    await appendStageDetail(step.stageId, `开始 ${step.actionName}。`)
 
     const result = await step.execute()
 
     if (step.possibleStuck?.enabled) {
-      await appendStageDetail(
-        step.stageId,
-        step.possibleStuck.hint
-      )
+      await appendStageDetail(step.stageId, step.possibleStuck.hint)
     }
 
     if (result?.error_code === 'stuck') {
       await appendStageDetail(
         step.stageId,
-        '这一步出现了卡滞，说明接触没有顺着预期路径走开，先退出当前接触关系再继续。'
-      )
-    } else if (result?.last_status) {
-      await appendStageDetail(
-        step.stageId,
-        result.last_status
+        '这里有点卡，我先把接触关系退掉，再重新组织后面的动作。'
       )
     } else {
-      await appendStageDetail(
-        step.stageId,
-        step.successNote
-      )
-    }
-
-    if (result?.action) {
-      await appendStageDetail(
-        step.stageId,
-        `动作返回：${result.action}`
-      )
+      await appendStageDetail(step.stageId, step.successNote)
     }
 
     if (result?.message) {
-      await appendStageDetail(
-        step.stageId,
-        `反馈：${result.message}`
-      )
+      await appendStageDetail(step.stageId, `当前位置反馈：${result.message}`)
     }
 
     markStageDone(step.stageId, result?.last_status || step.successNote)
@@ -695,7 +671,7 @@ async function runCurrentStep() {
 
     await appendStageDetail(
       step.stageId,
-      '当前动作没有顺利完成，我先停在这里，不继续把后续步骤硬推下去。'
+      '这一步没走通，我先停在这里。'
     )
 
     await appendStageDetail(
@@ -718,10 +694,10 @@ async function startRealFlow() {
   statusText.value = '开始执行'
   currentStep.value = '接收指令'
 
-  pushMessage(createVoiceMessage('抓魔方'))
+  pushMessage(createVoiceMessage('抓取桌子上的魔方'))
 
   await streamSingleAssistantMessage(
-    '好的，抓魔方。'
+    '好的，收到指令。接下来我会检查当前场景，分析任务，并一步步处理。'
   )
 
   if (!messages.value.find((m) => m.type === 'stage_group')) {
