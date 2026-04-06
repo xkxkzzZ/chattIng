@@ -421,7 +421,7 @@
                 "$ref": "#/components/schemas/MoveToRequest"
               },
               "example": {
-                "name": "starfruit"
+                "name": "cup"
               }
             }
           },

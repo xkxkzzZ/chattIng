@@ -37,10 +37,10 @@
 
         <div class="flex-1 min-w-0">
           <p class="text-[14px] font-semibold text-stone-800 leading-tight">灵巧手控制助手</p>
-          <p class="text-[11px] font-medium mt-0.5"
+          <!-- <p class="text-[11px] font-medium mt-0.5"
             :class="sceneStatus === 'done' ? 'text-emerald-500' : sceneStatus === 'running' ? 'text-teal-500' : sceneStatus === 'error' ? 'text-rose-500' : 'text-stone-400'">
             {{ statusText }}
-          </p>
+          </p> -->
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -583,6 +583,12 @@ async function runCurrentStep() {
         console.warn('session save/done failed:', e)
       }
 
+      // 在同一条 assistant 消息里追加一句收尾
+      await streamSingleAssistantMessage(
+        '魔方已抓取成功，是否终止此次任务。',
+        true // 关键：append 到原来的那条 assistant 气泡
+      )
+
       isBusy.value = false
       return
     }
@@ -621,7 +627,7 @@ async function startRealFlow() {
   pushMessage(createVoiceMessage('抓取桌子上的魔方'))
 
   await streamSingleAssistantMessage(
-    '好的，收到指令。接下来我会检查当前场景，分析任务，并一步步处理。'
+    '好的，我明白了，任务是抓取桌子上的魔方。让我先分析一下当前的场景，然后进一步规划。'
   )
 
   if (!messages.value.find((m) => m.type === 'stage_group')) {
