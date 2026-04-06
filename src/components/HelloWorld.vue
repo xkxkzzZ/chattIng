@@ -1,203 +1,182 @@
 <template>
-  <div class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-    <div class="relative w-[390px] h-[844px] bg-white rounded-[44px] shadow-2xl shadow-slate-300/60 border border-slate-200/80 flex flex-col overflow-hidden">
+  <div
+    class="min-h-screen bg-gradient-to-br from-stone-100 via-teal-50/30 to-stone-100 flex items-center justify-center p-6">
+    <div
+      class="relative w-[390px] h-[844px] bg-white rounded-[44px] shadow-2xl shadow-teal-200/30 border border-stone-200/60 flex flex-col overflow-hidden">
+
       <!-- 顶部状态栏 -->
       <div class="flex items-center justify-between px-7 pt-4 pb-1 shrink-0">
-        <span class="text-[11px] font-semibold text-slate-500">{{ phoneTime }}</span>
-        <div class="flex items-center gap-1.5 text-slate-500">
+        <span class="text-[11px] font-semibold text-stone-400">{{ phoneTime }}</span>
+        <div class="flex items-center gap-1.5 text-stone-400">
           <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 0 0-6 0zm-4-4 2 2a7.074 7.074 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+            <path
+              d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 0 0-6 0zm-4-4 2 2a7.074 7.074 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
           </svg>
           <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/>
+            <path
+              d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z" />
           </svg>
         </div>
       </div>
 
       <!-- 标题栏 -->
-      <div class="flex items-center gap-3 px-5 py-3 border-b border-slate-100 shrink-0">
+      <div
+        class="flex items-center gap-3 px-5 py-3.5 border-b border-stone-100/80 shrink-0 bg-white/80 backdrop-blur-sm">
         <div class="relative shrink-0">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow">
-            <svg style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="text-white">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5"/>
+          <div
+            class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center shadow-md shadow-teal-200/60">
+            <svg style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"
+              class="text-white">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5" />
             </svg>
           </div>
-          <span
-            class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white"
-            :class="sceneStatus === 'done' ? 'bg-emerald-400' : sceneStatus === 'running' ? 'bg-blue-400 animate-pulse' : sceneStatus === 'error' ? 'bg-rose-400' : 'bg-slate-300'"
-          />
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white shadow-sm"
+            :class="sceneStatus === 'done' ? 'bg-emerald-400' : sceneStatus === 'running' ? 'bg-teal-400 animate-pulse' : sceneStatus === 'error' ? 'bg-rose-400' : 'bg-stone-300'" />
         </div>
 
         <div class="flex-1 min-w-0">
-          <p class="text-[14px] font-semibold text-slate-800 leading-tight">灵巧手控制助手</p>
-          <p
-            class="text-[11px] font-medium mt-0.5"
-            :class="sceneStatus === 'done' ? 'text-emerald-500' : sceneStatus === 'running' ? 'text-blue-500' : sceneStatus === 'error' ? 'text-rose-500' : 'text-slate-400'"
-          >
+          <p class="text-[14px] font-semibold text-stone-800 leading-tight">灵巧手控制助手</p>
+          <p class="text-[11px] font-medium mt-0.5"
+            :class="sceneStatus === 'done' ? 'text-emerald-500' : sceneStatus === 'running' ? 'text-teal-500' : sceneStatus === 'error' ? 'text-rose-500' : 'text-stone-400'">
             {{ statusText }}
           </p>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span
-            class="text-[10px] px-2 py-0.5 rounded-full font-medium"
-            :class="sceneStatus === 'done' ? 'bg-emerald-50 text-emerald-600' : sceneStatus === 'running' ? 'bg-blue-50 text-blue-600' : sceneStatus === 'error' ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'"
-          >
-            {{ sceneStatus === 'done' ? '已完成' : sceneStatus === 'running' ? '运行中' : sceneStatus === 'error' ? '异常' : '待机' }}
+          <span class="text-[10px] px-2.5 py-1 rounded-full font-semibold tracking-wide"
+            :class="sceneStatus === 'done' ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/60' : sceneStatus === 'running' ? 'bg-teal-50 text-teal-600 ring-1 ring-teal-200/60' : sceneStatus === 'error' ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200/60' : 'bg-stone-100 text-stone-500'">
+            {{ sceneStatus === 'done' ? '已完成' : sceneStatus === 'running' ? '运行中' : sceneStatus === 'error' ? '异常' :
+            '待机' }}
           </span>
         </div>
       </div>
 
       <!-- 消息区 -->
-      <div ref="chatRef" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-slate-50/60" style="scrollbar-width:none">
+      <div ref="chatRef"
+        class="flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-gradient-to-b from-stone-50/80 to-teal-50/20"
+        style="scrollbar-width:none">
         <div class="flex justify-center">
-          <span class="text-[10px] text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-100 shadow-sm">
+          <span
+            class="text-[10px] text-stone-400 bg-white/80 px-3.5 py-1 rounded-full border border-stone-100 shadow-sm backdrop-blur-sm">
             今天 {{ phoneTime }}
           </span>
         </div>
 
         <template v-for="item in messages" :key="item.id">
           <!-- 普通消息 -->
-          <div
-            v-if="item.type === 'message'"
-            class="flex items-end gap-2"
-            :class="item.role === 'human' ? 'flex-row-reverse' : 'flex-row'"
-          >
-            <div
-              v-if="item.role === 'assistant'"
-              class="shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mb-0.5 shadow-sm"
-            >
+          <div v-if="item.type === 'message'" class="flex items-end gap-2"
+            :class="item.role === 'human' ? 'flex-row-reverse' : 'flex-row'">
+            <div v-if="item.role === 'assistant'"
+              class="shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center mb-0.5 shadow-md shadow-teal-200/50">
               <svg style="width:14px;height:14px" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5"/>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5" />
               </svg>
             </div>
 
-            <div class="max-w-[78%] space-y-0.5">
+            <div class="max-w-[78%] space-y-1">
               <template v-if="item.role === 'human' && item.voiceStyle">
-                <div class="bg-blue-500 rounded-2xl rounded-br-md px-3.5 py-3 shadow-sm shadow-blue-200">
+                <div
+                  class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-2xl rounded-br-md px-4 py-3 shadow-md shadow-teal-300/30">
                   <div class="flex items-center justify-between mb-2.5">
                     <div class="flex items-center gap-1.5">
                       <svg style="width:12px;height:12px" fill="white" viewBox="0 0 24 24" class="opacity-80">
-                        <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.41 2.72 6.23 6 6.72V21h2v-2.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
+                        <path
+                          d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.41 2.72 6.23 6 6.72V21h2v-2.28c3.28-.49 6-3.31 6-6.72h-1.7z" />
                       </svg>
-                      <span class="text-[10px] text-blue-100 font-medium tracking-wide">语音识别</span>
+                      <span class="text-[10px] text-teal-100 font-semibold tracking-widest uppercase">语音识别</span>
                     </div>
-                    <span class="text-[10px] text-blue-200">{{ item.duration }}</span>
+                    <span class="text-[10px] text-teal-200/80 tabular-nums">{{ item.duration }}</span>
                   </div>
 
                   <div class="flex items-end gap-[2.5px] h-6 mb-2.5">
-                    <div
-                      v-for="(h, i) in voiceBars"
-                      :key="i"
-                      class="rounded-full bg-white/70"
-                      :style="`width:3px;height:${h * 1.05}px`"
-                    />
+                    <div v-for="(h, i) in voiceBars" :key="i" class="rounded-full bg-white/60"
+                      :style="`width:3px;height:${h * 1.05}px`" />
                   </div>
 
                   <p class="text-[13px] text-white leading-relaxed">{{ item.text }}</p>
                 </div>
-                <p class="text-[10px] text-slate-400 text-right pr-1">{{ item.time }}</p>
+                <p class="text-[10px] text-stone-400 text-right pr-1">{{ item.time }}</p>
               </template>
 
               <template v-else-if="item.role === 'assistant'">
-                <div class="bg-white border border-slate-100 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm">
-                  <p class="text-[13px] text-slate-700 leading-relaxed whitespace-pre-wrap">
+                <div class="bg-white border border-stone-100 rounded-2xl rounded-tl-md px-4 py-3 shadow-sm">
+                  <p class="text-[13px] text-stone-700 leading-relaxed whitespace-pre-wrap">
                     {{ item.text }}
-                    <span v-if="item.streaming" class="inline-block w-0.5 h-3.5 bg-blue-400 ml-0.5 align-middle animate-[blink_0.9s_ease-in-out_infinite]"></span>
+                    <span v-if="item.streaming"
+                      class="inline-block w-0.5 h-3.5 bg-teal-400 ml-0.5 align-middle animate-[blink_0.9s_ease-in-out_infinite]"></span>
                   </p>
                 </div>
-                <p class="text-[10px] text-slate-400 pl-1">{{ item.time }}</p>
+                <p class="text-[10px] text-stone-400 pl-1">{{ item.time }}</p>
               </template>
             </div>
           </div>
 
           <!-- 阶段任务卡 -->
           <div v-else-if="item.type === 'stage_group'" class="flex gap-2">
-            <div class="shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mt-1 shadow-sm">
+            <div
+              class="shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-400 flex items-center justify-center mt-1 shadow-md shadow-teal-200/50">
               <svg style="width:14px;height:14px" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5"/>
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 1 1 3 0m-3 6a1.5 1.5 0 0 0 3 0m0 0V8m0 5.5v.5m0-6V8a1.5 1.5 0 0 1 3 0v6m0 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0 3 0V8a1.5 1.5 0 0 0-3 0v5.5" />
               </svg>
             </div>
 
             <div class="flex-1 max-w-[82%]">
-              <div class="bg-white border border-slate-100 rounded-2xl rounded-tl-md px-3.5 py-3 shadow-sm">
-                <div class="flex items-center justify-between mb-2">
+              <div class="bg-white border border-stone-100/80 rounded-2xl rounded-tl-md px-4 py-3.5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
                   <div>
-                    <p class="text-[13px] font-semibold text-slate-800">Analyze instruction</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
+                    <p class="text-[13px] font-semibold text-stone-800">Analyze instruction</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5 leading-relaxed">
                       At your service. I am checking the current scene and handling the task step by step.
                     </p>
                   </div>
-                  <span
-                    class="text-[10px] px-2 py-0.5 rounded-full font-medium"
-                    :class="allStagesDone ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'"
-                  >
+                  <span class="text-[10px] px-2.5 py-1 rounded-full font-semibold shrink-0 ml-2"
+                    :class="allStagesDone ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/60' : 'bg-teal-50 text-teal-600 ring-1 ring-teal-200/60'">
                     {{ allStagesDone ? '已完成' : '执行中' }}
                   </span>
                 </div>
 
-                <div class="space-y-2.5">
-                  <div
-                    v-for="stage in item.stages"
-                    :key="stage.id"
-                    class="rounded-2xl border transition-all duration-300"
-                    :class="
-                      stage.state === 'done'
-                        ? 'border-slate-200 bg-slate-50/70'
+                <div class="space-y-2">
+                  <div v-for="stage in item.stages" :key="stage.id"
+                    class="rounded-xl border transition-all duration-300" :class="stage.state === 'done'
+                        ? 'border-stone-100 bg-stone-50/60'
                         : stage.state === 'running'
-                          ? 'border-blue-200 bg-blue-50/70 shadow-sm'
-                          : 'border-slate-200 bg-white'
-                    "
-                  >
-                    <div class="px-3 py-2.5 flex items-start gap-2">
-                      <div
-                        class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                        :class="
-                          stage.state === 'done'
-                            ? 'bg-emerald-100 text-emerald-600'
-                            : stage.state === 'running'
-                              ? 'bg-blue-100 text-blue-600'
-                              : 'bg-slate-100 text-slate-400'
-                        "
-                      >
-                        <svg
-                          v-if="stage.state === 'done'"
-                          style="width:12px;height:12px"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.2"
-                          viewBox="0 0 24 24"
-                        >
+                          ? 'border-teal-200/70 bg-teal-50/50 shadow-sm shadow-teal-100/60'
+                          : 'border-stone-100 bg-white'
+                      ">
+                    <div class="px-3 py-2.5 flex items-start gap-2.5">
+                      <div class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0" :class="stage.state === 'done'
+                          ? 'bg-emerald-100 text-emerald-600'
+                          : stage.state === 'running'
+                            ? 'bg-teal-100 text-teal-600'
+                            : 'bg-stone-100 text-stone-400'
+                        ">
+                        <svg v-if="stage.state === 'done'" style="width:11px;height:11px" fill="none"
+                          stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
 
-                        <svg
-                          v-else-if="stage.state === 'running'"
-                          class="animate-spin"
-                          style="width:12px;height:12px"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
+                        <svg v-else-if="stage.state === 'running'" class="animate-spin" style="width:11px;height:11px"
+                          fill="none" viewBox="0 0 24 24">
                           <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-                          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"/>
+                          <path class="opacity-90" fill="currentColor"
+                            d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
 
-                        <span v-else class="w-2 h-2 rounded-full bg-current"></span>
+                        <span v-else class="w-1.5 h-1.5 rounded-full bg-current"></span>
                       </div>
 
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2">
-                          <p class="text-[13px] font-semibold text-slate-800">{{ stage.title }}</p>
-                          <span
-                            class="text-[10px] font-medium shrink-0"
-                            :class="
-                              stage.state === 'done'
-                                ? 'text-emerald-600'
-                                : stage.state === 'running'
-                                  ? 'text-blue-600'
-                                  : 'text-slate-400'
-                            "
-                          >
+                          <p class="text-[12.5px] font-semibold text-stone-800">{{ stage.title }}</p>
+                          <span class="text-[10px] font-semibold shrink-0" :class="stage.state === 'done'
+                              ? 'text-emerald-500'
+                              : stage.state === 'running'
+                                ? 'text-teal-500'
+                                : 'text-stone-400'
+                            ">
                             {{
                               stage.state === 'done'
                                 ? stage.doneLabel
@@ -208,187 +187,129 @@
                           </span>
                         </div>
 
-                        <div v-if="stage.state === 'done'" class="mt-1">
-  <p class="text-[11px] text-slate-500 leading-relaxed">
-    {{ stage.summary }}
-  </p>
+                        <div v-if="stage.state === 'done'" class="mt-1.5">
+                          <p class="text-[11px] text-stone-500 leading-relaxed">{{ stage.summary }}</p>
+                          <div v-if="stage.detailLines?.length" class="space-y-1 mt-2">
+                            <p v-for="(line, lineIndex) in stage.detailLines" :key="`done-detail-${lineIndex}`"
+                              class="text-[11.5px] leading-relaxed text-stone-600">
+                              <span class="text-teal-400 mr-1.5">•</span>{{ line }}
+                            </p>
+                          </div>
+                        </div>
 
-  <div v-if="stage.detailLines?.length" class="space-y-1.5 mt-2">
-    <p
-      v-for="(line, lineIndex) in stage.detailLines"
-      :key="`done-detail-${lineIndex}`"
-      class="text-[11.5px] leading-relaxed text-slate-700"
-    >
-      <span class="text-cyan-500 mr-1">•</span>{{ line }}
-    </p>
-  </div>
-</div>
+                        <div v-else-if="stage.state === 'running'" class="mt-2">
+                          <p class="text-[11px] text-stone-500 leading-relaxed mb-2">{{ stage.summary }}</p>
+                          <div class="space-y-1">
+                            <p v-for="(line, lineIndex) in stage.lines" :key="`prep-${lineIndex}`"
+                              class="text-[11.5px] leading-relaxed text-stone-600">
+                              <span class="text-teal-300 mr-1.5">•</span>{{ line }}
+                            </p>
+                            <p v-for="(line, lineIndex) in stage.detailLines" :key="`detail-${lineIndex}`"
+                              class="text-[11.5px] leading-relaxed text-stone-600">
+                              <span class="text-teal-400 mr-1.5">•</span>{{ line }}
+                            </p>
+                          </div>
+                          <div class="flex items-center gap-1.5 mt-2.5">
+                            <span class="w-1 h-1 rounded-full bg-teal-400 animate-bounce"
+                              style="animation-delay:0ms"></span>
+                            <span class="w-1 h-1 rounded-full bg-teal-400 animate-bounce"
+                              style="animation-delay:150ms"></span>
+                            <span class="w-1 h-1 rounded-full bg-teal-400 animate-bounce"
+                              style="animation-delay:300ms"></span>
+                            <span class="text-[10px] text-teal-500 ml-1 font-medium">处理中…</span>
+                          </div>
+                        </div>
 
-<div v-else-if="stage.state === 'running'" class="mt-2">
-  <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
-    {{ stage.summary }}
-  </p>
-
-  <div class="space-y-1.5">
-    <p
-      v-for="(line, lineIndex) in stage.lines"
-      :key="`prep-${lineIndex}`"
-      class="text-[11.5px] leading-relaxed text-slate-700"
-    >
-      <span class="text-blue-500 mr-1">•</span>{{ line }}
-    </p>
-
-    <p
-      v-for="(line, lineIndex) in stage.detailLines"
-      :key="`detail-${lineIndex}`"
-      class="text-[11.5px] leading-relaxed text-slate-700"
-    >
-      <span class="text-cyan-500 mr-1">•</span>{{ line }}
-    </p>
-  </div>
-
-  <div class="flex items-center gap-1.5 mt-2">
-    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:0ms"></span>
-    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:150ms"></span>
-    <span class="w-1 h-1 rounded-full bg-blue-400 animate-bounce" style="animation-delay:300ms"></span>
-    <span class="text-[10px] text-blue-500 ml-1">处理中…</span>
-  </div>
-</div>
-
-<p
-  v-else
-  class="text-[11px] text-slate-400 mt-1 leading-relaxed"
->
-  {{ stage.waitingText }}
-</p>
+                        <p v-else class="text-[11px] text-stone-400 mt-1 leading-relaxed">{{ stage.waitingText }}</p>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <p class="text-[10px] text-slate-400 pl-1 mt-1">{{ item.time }}</p>
+              <p class="text-[10px] text-stone-400 pl-1 mt-1.5">{{ item.time }}</p>
             </div>
           </div>
         </template>
       </div>
 
       <!-- 底部面板 -->
-      <div class="shrink-0 border-t border-slate-100 bg-white">
-        <!-- <div class="flex items-center gap-3 px-5 py-2 bg-slate-50/70 border-b border-slate-100">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] text-slate-400">步骤</span>
-            <span class="text-[10px] font-semibold text-slate-600">{{ currentStep }}</span>
-          </div>
+      <div class="shrink-0 border-t border-stone-100/80 bg-white/90 backdrop-blur-sm">
+        <div class="px-4 py-3">
+          <div class="relative">
+            <!-- 录音波纹：绝对定位，不参与布局 -->
+            <div v-show="isListening"
+              class="absolute left-0 right-0 bottom-full mb-2 flex items-center justify-center pointer-events-none z-10">
+              <div class="flex items-end gap-1 px-3 py-2 rounded-2xl bg-white/95 shadow-md border border-teal-100">
+                <div v-for="(h, i) in liveWave" :key="i"
+                  class="rounded-full bg-teal-400 origin-bottom transition-transform duration-75"
+                  style="width:3px;height:18px" :style="{ transform: `scaleY(${Math.max(h / 18, 0.25)})` }" />
+                <span class="ml-2 text-[11px] text-teal-500 font-medium animate-pulse">聆听中…</span>
+              </div>
+            </div>
 
-          <span class="w-px h-3 bg-slate-200"></span>
+            <!-- 输入区本体 -->
+            <div class="flex items-center gap-2.5">
+              <div
+                class="flex-1 flex items-center bg-stone-50 border rounded-2xl px-4 py-2.5 gap-2 transition-all duration-200"
+                :class="isListening ? 'border-teal-300 bg-teal-50/60 ring-2 ring-teal-100' : 'border-stone-200 hover:border-stone-300'">
+                <input v-model="inputText" type="text" placeholder="或输入文字指令…"
+                  class="flex-1 bg-transparent text-[13px] text-stone-700 placeholder-stone-400/80 outline-none min-w-0" />
+                <button v-if="inputText"
+                  class="shrink-0 w-6 h-6 rounded-full bg-teal-500 flex items-center justify-center shadow-sm shadow-teal-200/60 hover:bg-teal-600 transition-colors">
+                  <svg style="width:12px;height:12px" fill="white" viewBox="0 0 24 24">
+                    <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
+                  </svg>
+                </button>
+              </div>
 
-          <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full" :class="isBusy ? 'bg-blue-400 animate-pulse' : 'bg-slate-300'"></span>
-            <span class="text-[10px] text-slate-400">{{ isBusy ? '自动执行中' : '空闲' }}</span>
-          </div>
-
-          <div class="ml-auto flex items-center gap-1">
-            <span class="text-[10px] text-slate-400">{{ realTask.objectName }}</span>
-            <svg style="width:10px;height:10px" class="text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-[10px] text-slate-500 font-medium">{{ realTask.targetName }}</span>
-          </div>
-        </div> -->
-
-        <div class="px-4 py-3 space-y-3">
-          <div class="flex items-center justify-center gap-1 h-10" :class="isListening ? 'opacity-100' : 'opacity-0 pointer-events-none'">
-            <div
-              v-for="(h, i) in liveWave"
-              :key="i"
-              class="rounded-full bg-blue-400 transition-all duration-75"
-              :style="`width:3px;height:${h}px`"
-            />
-            <span class="ml-2 text-[11px] text-blue-500 font-medium animate-pulse">聆听中…</span>
-          </div>
-
-          <div class="flex items-center gap-2.5">
-            <div
-              class="flex-1 flex items-center bg-slate-50 border rounded-2xl px-3.5 py-2 gap-2 transition-all"
-              :class="isListening ? 'border-blue-300 bg-blue-50/40 ring-2 ring-blue-100' : 'border-slate-200'"
-            >
-              <input
-                v-model="inputText"
-                type="text"
-                placeholder="或输入文字指令…"
-                class="flex-1 bg-transparent text-[13px] text-slate-700 placeholder-slate-400 outline-none min-w-0"
-              />
-              <button
-                v-if="inputText"
-                class="shrink-0 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center"
-              >
-                <svg style="width:12px;height:12px" fill="white" viewBox="0 0 24 24">
-                  <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
+              <button @mousedown="startListening" @mouseup="stopListening" @touchstart.prevent="startListening"
+                @touchend.prevent="stopListening"
+                class="relative shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-all duration-200 select-none active:scale-95"
+                :class="isListening ? 'bg-rose-500 shadow-rose-200/60 scale-110' : 'bg-gradient-to-br from-teal-500 to-teal-600 shadow-teal-200/60 hover:shadow-teal-300/60 hover:scale-105'">
+                <span v-if="isListening" class="absolute inset-0 rounded-2xl bg-rose-400/30 animate-ping"></span>
+                <svg class="relative z-10" style="width:20px;height:20px" fill="white" viewBox="0 0 24 24">
+                  <path
+                    d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.41 2.72 6.23 6 6.72V21h2v-2.28c3.28-.49 6-3.31 6-6.72h-1.7z" />
                 </svg>
               </button>
             </div>
-
-            <button
-              @mousedown="startListening"
-              @mouseup="stopListening"
-              @touchstart.prevent="startListening"
-              @touchend.prevent="stopListening"
-              class="relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-md transition-all duration-200 select-none active:scale-95"
-              :class="isListening ? 'bg-red-500 shadow-red-200 scale-110' : 'bg-blue-500 shadow-blue-200 hover:bg-blue-600'"
-            >
-              <span v-if="isListening" class="absolute inset-0 rounded-full bg-red-400/40 animate-ping"></span>
-              <svg class="relative z-10" style="width:20px;height:20px" fill="white" viewBox="0 0 24 24">
-                <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.41 2.72 6.23 6 6.72V21h2v-2.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
-              </svg>
-            </button>
           </div>
-
-          
         </div>
       </div>
-      
+
     </div>
-    
   </div>
-  <div class="flex items-center gap-2">
-            <div class="flex gap-1.5 flex-1 overflow-x-auto" style="scrollbar-width:none">
-              <button
-                v-for="cmd in quickCmds"
-                :key="cmd"
-                class="shrink-0 text-[10px] bg-slate-50 border border-slate-200 text-slate-500 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600 transition-colors whitespace-nowrap"
-              >
-                {{ cmd }}
-              </button>
-            </div>
 
-            <div class="flex gap-1.5 shrink-0">
-              <button
-                class="h-8 px-3 rounded-xl text-[12px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
-                @click="resetFlow"
-              >
-                重置
-              </button>
+  <!-- 底部快捷操作栏 -->
+  <div class="flex items-center gap-2 mt-3 w-[390px] mx-auto">
+    <div class="flex gap-1.5 flex-1 overflow-x-auto" style="scrollbar-width:none">
+      <button v-for="cmd in quickCmds" :key="cmd"
+        class="shrink-0 text-[11px] bg-white/80 border border-stone-200/80 text-stone-500 px-3 py-1.5 rounded-full hover:bg-teal-50 hover:border-teal-200 hover:text-teal-600 transition-all duration-150 whitespace-nowrap shadow-sm hover:shadow-teal-100">
+        {{ cmd }}
+      </button>
+    </div>
 
-              <button
-                class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
-                :class="isBusy || flowStarted ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'"
-                @click="startRealFlow"
-                :disabled="isBusy || flowStarted"
-              >
-                {{ flowStarted ? '已启动' : '开始' }}
-              </button>
+    <div class="flex gap-1.5 shrink-0">
+      <button
+        class="h-8 px-3.5 rounded-xl text-[12px] font-semibold bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 hover:border-stone-300 transition-all shadow-sm"
+        @click="resetFlow">
+        重置
+      </button>
 
-              <button
-                class="h-8 px-3 rounded-xl text-[12px] font-semibold transition-colors"
-                :class="canConfirmNextStep ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-slate-100 text-slate-400 cursor-not-allowed'"
-                @click="confirmNextStep"
-                :disabled="!canConfirmNextStep"
-              >
-                确认下一步
-              </button>
-            </div>
-          </div>
+      <button class="h-8 px-3.5 rounded-xl text-[12px] font-semibold transition-all shadow-sm"
+        :class="isBusy || flowStarted ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200' : 'bg-gradient-to-br from-teal-500 to-teal-600 text-white hover:shadow-md hover:shadow-teal-200/60 hover:scale-[1.03] border border-teal-500'"
+        @click="startRealFlow" :disabled="isBusy || flowStarted">
+        {{ flowStarted ? '已启动' : '开始' }}
+      </button>
+
+      <button class="h-8 px-3.5 rounded-xl text-[12px] font-semibold transition-all shadow-sm"
+        :class="canConfirmNextStep ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white hover:shadow-md hover:shadow-emerald-200/60 hover:scale-[1.03] border border-emerald-500' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'"
+        @click="confirmNextStep" :disabled="!canConfirmNextStep">
+        确认下一步
+      </button>
+    </div>
+  </div>
 </template>
 <script setup lang="ts">
 import { nextTick, ref, computed, onUnmounted } from 'vue'
@@ -400,10 +321,10 @@ import {
   type StageItem
 } from '@/flow/realMachineFlow'
 
-const chatRef = ref<HTMLElement | null>(null)
-const messages = ref<any[]>([])
+const chatRef = ref < HTMLElement | null > (null)
+const messages = ref < any[] > ([])
 const currentStep = ref('等待开始')
-const sceneStatus = ref<'idle' | 'running' | 'done' | 'error'>('idle')
+const sceneStatus = ref < 'idle' | 'running' | 'done' | 'error' > ('idle')
 const statusText = ref('硬件已连接 · 待机')
 const isBusy = ref(false)
 const inputText = ref('')
@@ -424,7 +345,7 @@ const stageTemplates = createStageTemplates()
 
 const pendingStepIndex = ref(-1)
 const awaitingConfirm = ref(false)
-const assistantMsgId = ref<string | null>(null)
+const assistantMsgId = ref < string | null > (null)
 
 const stageGroup = ref({
   id: 'stage-group-1',
