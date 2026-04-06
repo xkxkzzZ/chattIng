@@ -219,7 +219,7 @@
       :key="`done-detail-${lineIndex}`"
       class="text-[11.5px] leading-relaxed text-slate-700"
     >
-      <span class="text-emerald-500 mr-1">•</span>{{ line }}
+      <span class="text-cyan-500 mr-1">•</span>{{ line }}
     </p>
   </div>
 </div>
@@ -243,7 +243,7 @@
       :key="`detail-${lineIndex}`"
       class="text-[11.5px] leading-relaxed text-slate-700"
     >
-      <span class="text-emerald-500 mr-1">•</span>{{ line }}
+      <span class="text-cyan-500 mr-1">•</span>{{ line }}
     </p>
   </div>
 
@@ -608,7 +608,7 @@ async function prepareCurrentStep() {
   sceneStatus.value = 'running'
 
   await streamStagePreparation(step.stageId)
-  await appendStageDetail(step.stageId, `阶段就绪：${step.statusLabel}`)
+  await appendStageDetail(step.stageId, step.sceneReason)
 
   awaitingConfirm.value = true
 }
@@ -622,21 +622,52 @@ async function runCurrentStep() {
   statusText.value = `${step.stepLabel}执行中`
 
   try {
-    await appendStageDetail(step.stageId, '动作开始执行。')
+    await appendStageDetail(
+      step.stageId,
+      `开始执行 ${step.actionName}。`
+    )
 
     const result = await step.execute()
 
-    if (result?.action) {
-      await appendStageDetail(step.stageId, `动作返回：${result.action}`)
+    if (step.possibleStuck?.enabled) {
+      await appendStageDetail(
+        step.stageId,
+        step.possibleStuck.hint
+      )
     }
 
-    if (result?.last_status) {
-      await appendStageDetail(step.stageId, `状态返回：${result.last_status}`)
+    if (result?.error_code === 'stuck') {
+      await appendStageDetail(
+        step.stageId,
+        '这一步出现了卡滞，说明接触没有顺着预期路径走开，先退出当前接触关系再继续。'
+      )
+    } else if (result?.last_status) {
+      await appendStageDetail(
+        step.stageId,
+        result.last_status
+      )
     } else {
-      await appendStageDetail(step.stageId, '接口返回成功。')
+      await appendStageDetail(
+        step.stageId,
+        step.successNote
+      )
     }
 
-    markStageDone(step.stageId, result?.last_status || undefined)
+    if (result?.action) {
+      await appendStageDetail(
+        step.stageId,
+        `动作返回：${result.action}`
+      )
+    }
+
+    if (result?.message) {
+      await appendStageDetail(
+        step.stageId,
+        `反馈：${result.message}`
+      )
+    }
+
+    markStageDone(step.stageId, result?.last_status || step.successNote)
 
     pendingStepIndex.value += 1
 
@@ -660,8 +691,18 @@ async function runCurrentStep() {
     await prepareCurrentStep()
   } catch (err: any) {
     sceneStatus.value = 'error'
-    statusText.value = '接口执行失败'
-    await appendStageDetail(step.stageId, `调用失败：${err.message}`)
+    statusText.value = '执行异常'
+
+    await appendStageDetail(
+      step.stageId,
+      '当前动作没有顺利完成，我先停在这里，不继续把后续步骤硬推下去。'
+    )
+
+    await appendStageDetail(
+      step.stageId,
+      `异常信息：${err.message}`
+    )
+
     markStageError(step.stageId, `调用失败：${err.message}`)
     isBusy.value = false
   }
@@ -674,13 +715,13 @@ async function startRealFlow() {
   flowStarted.value = true
   runCancelled = false
   sceneStatus.value = 'running'
-  statusText.value = '开始真机流程'
-  currentStep.value = '接收语音指令'
+  statusText.value = '开始执行'
+  currentStep.value = '接收指令'
 
-  pushMessage(createVoiceMessage('把原来的 mock 场景改为真机场景，目标是 cube，按真机流程执行。'))
+  pushMessage(createVoiceMessage('抓魔方'))
 
   await streamSingleAssistantMessage(
-    '收到。当前已切换为真机场景，聊天框样式和机器输出格式保持不变。下面仍然只保留一条助手消息，后续执行过程会继续融合到下方分阶段卡片中，按真实动作链路逐步展开。'
+    '好的，抓魔方。'
   )
 
   if (!messages.value.find((m) => m.type === 'stage_group')) {
